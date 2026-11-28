@@ -19,6 +19,18 @@ The output goes to `output/<title>/`:
 
 Options: `--stills 8` saves 8 preview frames, `--no-video` skips the MP4 (fast preview), `--out dir` changes the output folder.
 
+## A new joke every day
+
+```sh
+npm run joke                     # writes reels/scripts/joke-<id>-<...>.txt from a clean two-part joke
+npm run joke -- --render         # write it and render the reel straight away
+npm run joke -- --count 7        # a week of scripts at once
+npm run joke -- --category Programming    # Misc, Pun, Programming, Spooky, Christmas (default Misc,Pun)
+npm run joke -- --outro ../../meems/Womenmemetemplate.mp4   # end on a meme clip
+```
+
+Jokes come from [JokeAPI](https://v2.jokeapi.dev) (free, safe mode, no NSFW/religious/political/racist/sexist ones). One of the two tells the joke, the other one reacts (eye-roll, folded arms, sigh) and walks off. Titles are numbered as a series ("Plonk's Bad Joke #1", "#2"...). Used joke ids are saved in `reels/jokes-used.json`, so the same joke never comes twice. Read the script and change any line before rendering.
+
 ## Writing a script
 
 ```text

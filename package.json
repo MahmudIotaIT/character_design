@@ -5,7 +5,8 @@
   "description": "Plonk & Lily: doodle stick characters and a script-to-reel maker",
   "scripts": {
     "setup": "npm install && npx playwright install chromium && python3 -m venv .venv && .venv/bin/pip install -q edge-tts",
-    "reel": "node reels/make.mjs"
+    "reel": "node reels/make.mjs",
+    "joke": "node reels/joke.mjs"
   },
   "dependencies": {
     "playwright": "^1.65.1"

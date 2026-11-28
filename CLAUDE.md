@@ -40,6 +40,7 @@ Needs **macOS** (for the `say` fallback and `open`), **Node 18+**, **ffmpeg/ffpr
 ```sh
 npm run setup    # npm install + Playwright Chromium + .venv with edge-tts
 npm run reel -- reels/scripts/the-rose-proposal.txt
+npm run joke     # new joke script from JokeAPI (reels/joke.mjs), --render to render it
 ```
 
 Run commands **from the repo root** (the user once ran `npm run reel` from `~` and got ENOENT for package.json).
