@@ -42,3 +42,7 @@ The boy runs away.
 | 3 | Freezes with a "..." bubble, slowly stands, pulls the rose to his chest, runs off left in a dust cloud; his last line comes from off-screen in a red bubble | Jumps with "WHAT?!", is left fuming and sighs before "THE END" |
 
 Additions beyond the script: the "..." freeze bubble, and Lily's angry reaction and sigh after he runs. The video also has small sound effects on the kneel, the freeze and the run.
+
+## Reel version
+
+`reels/scripts/the-rose-proposal.txt` makes this story with the reels maker. Differences from the original video: the characters face each other side-on, Lily gets angry (steam, 💢) when Tiko runs off, and the reel ends with Tiko's loud laugh instead of "THE END". A Vlipsy outro clip (Team Fortress 2, "Heh. Women.") is planned to go between the story and the laugh.

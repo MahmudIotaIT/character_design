@@ -1,0 +1,81 @@
+# CLAUDE.md — Doodle Duo
+
+Context for Claude Code. Read this first when working on this repo.
+
+## The user
+
+- Writes in **Banglish** (Bangla in Latin letters, mixed with English). Reply the same way, short and plain.
+- Goal: make funny **vertical reels for Facebook Reels and YouTube Shorts** from a script. The user writes the script, the tool makes the video.
+- Wants changes **committed and pushed** to GitHub when work is done (remote `origin` = https://github.com/MahmudIotaIT/character_design, branch `main`). Commit messages end with the Co-Authored-By line Claude Code supplies.
+- After a render, open the MP4 for them (`open output/<title>/<title>.mp4` on macOS).
+
+## What this project is
+
+Two doodle stick characters and a **script-to-reel maker**:
+
+- **Tiko** (boy): big round white head, hair curl, slim white body, blue striped tie, thin black line limbs, no hands.
+- **Lily** (girl): same style, side ponytail with blue hair tie, fringe, eyelashes, white A-line dress, blue striped bow.
+- Both started in a claude.ai chat (robot rig → 3D stickman → 2D doodle like the user's reference picture → female version → "The Rose Proposal" cartoon). The chat's artifacts were pulled into this repo.
+
+## Decisions already made (don't undo without asking)
+
+| Topic | Decision |
+|---|---|
+| Style | **Flat 2D** doodle. The user rejected 3D ("I don't need 3D"). `rigs/3d/` and `archive/robot/` are kept only as history |
+| Voices | **Microsoft neural voices via `edge-tts`** (free, no key, needs internet). **English only** — the user said Bangla is not needed. Tiko = `en-US-BrianNeural`, Lily = `en-US-AvaNeural`. The user is happy with these. The user disliked the macOS `say` voices; they are only a fallback |
+| Facing | Characters **face each other in side (profile) view** when both are on screen; face where they walk/run; turn to the front when alone. `View: front` in a script keeps the old look |
+| Ending | When one runs off and the other is already upset, the one left **gets angry** (hands on hips, steam, 💢), looking where they went |
+| End card | The user wanted **"THE END" removed**. Instead: story → **outro clip** (a Vlipsy meme clip) → **loud laugh** (Tiko laughing, "HA HA HA! 😂", boosted ~9 dB) |
+| Output | 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo, loudness-normalised (−13 LUFS), `+faststart`. One file works for both platforms |
+
+## Open task
+
+- **Vlipsy outro clip not added yet.** The user wants https://vlipsy.com/clips/Ubgj6BsC ("Team Fortress 2 – Heh. Women.") after the story. The page is JavaScript-rendered, so Claude could not download it; the user must download it. Then in `reels/scripts/the-rose-proposal.txt` un-comment line 4 (`# Outro: ~/Downloads/heh-women.mp4`) with the real filename, re-render, commit and push. Already told the user about the copyright-claim risk (Valve content).
+- 3D showcase videos (`stickman_3d.mp4`, `plonk_stickman_3d.mp4`) were never found in Downloads; low priority.
+
+## Setup on a new machine
+
+Needs **macOS** (for the `say` fallback and `open`), **Node 18+**, **ffmpeg/ffprobe** (`brew install ffmpeg`), **Python 3**, and internet for the voices.
+
+```sh
+npm run setup    # npm install + Playwright Chromium + .venv with edge-tts
+npm run reel -- reels/scripts/the-rose-proposal.txt
+```
+
+Run commands **from the repo root** (the user once ran `npm run reel` from `~` and got ENOENT for package.json).
+
+## How the reels maker works
+
+```
+script.txt → lib/parse.mjs   (beats: dialogue, directions, scenes, header options)
+           → lib/audio.mjs   (edge-tts per line → wav, trims, lip-sync envelope per frame; music bed + pop/whoosh/ding; mix)
+           → lib/plan.mjs    (directions → per-character segments: action, x movement, holds; bubbles; sfx; reactions)
+           → engine/stage.html + stage.js + rig.js  (draws any time t: background, characters, bubbles, title, end card)
+           → lib/render.mjs  (Playwright screenshots every frame → ffmpeg with the mixed audio)
+           → lib/ending.mjs  (optional: append outro clip over a blurred fill + loud laugh scene)
+make.mjs ties it together → output/<slug>/  <slug>.mp4, thumbnail.jpg, captions.srt, post.txt, timeline.json
+```
+
+- `reels/engine/rig.js` is the character engine used by reels (front view + side view, `look` head turn, props like the rose, FX: hearts, stars, notes, Zzz, !, ?, tear, sweat, steam, anger mark). `rigs/2d/*.html` are the original standalone showcase pages and are **not** used by the reels maker.
+- Actions: the original 18 (idle, hips, wave, talk, walk, run, jump, dance, sit, sleep, stretch, cheer, love, sad, surprised, think, yes, no) plus kneel, propose, offer, freeze, fold, eyeroll, angry, nervous, sneak, clutch, laugh, sigh, shout, shy. `name.m` = mirrored; `walk+sneak` = legs from the first, arms/face from the second.
+- Direction words → actions are the `RULES` table in `lib/plan.mjs`. Script syntax and the full word list: `reels/README.md`.
+- Script header options: `Title`, `Cast`, `Background` (park/room/plain), `Music`, `Speed`, `Voice Boy/Girl`, `Voices: mac`, `View`, `Outro`, `Laugh`, `End`, `Subtitle`. Lines starting with `#` are comments.
+
+## Checking work
+
+Claude cannot watch or hear video. To check a render: `--stills N` (or `--no-video --stills N` for speed), then tile frames with ffmpeg (`-vf scale=360:640,tile=4x2 -frames:v 1`) and look at the image; extract frames from the MP4 with `ffmpeg -ss T -i file.mp4 -frames:v 1`; check loudness with `-af volumedetect` / `ebur128`. Tell the user what was and wasn't verified (audio is never listened to).
+
+## Repo layout
+
+```
+characters/     tiko.md, lily.md (character sheets)
+docs/           style-guide.md, rig-reference.md (2D showcase rig)
+stories/        the-rose-proposal.md (script + staging notes)
+reels/          make.mjs, lib/, engine/, scripts/ (*.txt stories), README.md (user guide)
+output/         rendered reels (mp4, thumbnail, srt, post, timeline); voices/, mix.wav, parts/, stills/ are git-ignored
+rigs/2d/        standalone interactive rigs (main character pages)
+rigs/3d/, archive/robot/   history only
+media/          showcase videos from the original chat
+```
+
+`timeline.json` refers to voice wavs in `output/<slug>/voices/`, which are git-ignored, so `--timeline` re-renders only work on the machine that made them; on a new machine re-run from the script instead.
