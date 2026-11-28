@@ -61,13 +61,14 @@ THE END.
 | `Background:` | `park` (default), `room`, `plain` |
 | `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
 | `Captions:` | `karaoke` (default): big word-by-word captions in the middle of the screen, the word being said lights up (yellow for Plonk, pink for Lily, red when shouting); no speech bubbles. `bubbles`: the old speech bubbles |
+| `Intro:` | A clip that opens the reel. Default: the "Women... hahaha" meme (`meems/Womenmemetemplate.mp4`, 0.4–3.6 s) with the `Hook:` text over it. `Intro: none` for no intro, or give another clip (`Intro Trim: 1-4` to cut it) |
 | `Hook:` | Big text at the top for the first 2.6 s, e.g. `Hook: She asked his INCOME 💀`. Stops people swiping away |
 | `Music:` | `off` (default), `on` for the light ukulele bed |
 | `Walk In:` | `on`: whoever starts the story walks in from the side. Default: they are already standing there, so the first line starts on frame 1 |
 | `Speed:` | Speaking speed, words per minute (default 185) |
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
 | `Voices:` | `mac` to use the built-in Mac voices instead |
-| `End:` | Text for the end card (default "THE END") |
+| `End:` | Text for an end card, e.g. `End: Part 2 tomorrow!`. No end card unless you add this |
 | `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ../../meems/Womenmemetemplate.mp4` (paths are relative to the script). Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
 | `Outro Trim:` | Keep only part of the outro clip, in seconds, e.g. `Outro Trim: 0.4-3.6` |
 | `Laugh:` | `on`: after everything, Plonk laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card. Or give a sound file to use as the laugh |
@@ -78,7 +79,11 @@ Lines starting with `#` are notes and are ignored.
 
 ### Ending
 
-By default the reel ends on a "THE END" card. With `Outro:` and/or `Laugh:` the card is dropped and the reel goes: story → outro clip → loud laugh.
+By default the reel goes: intro meme (with the hook) → story, and ends on the story's last reaction. Add `Outro:` and/or `Laugh:` for more after the story.
+
+### Expressions and sounds
+
+Nobody stands there blank. When someone speaks, the other one reacts: sweet talk (love, girlfriend, special, cute...) → blush with a sparkle sound; being offered a rose → happy face and hearts; money talk (income, bills, salary...) → sweat and a gulp; shouting → a jump and a boing; insults (terrible, worst, why am I...) → a sad face and a "wah wah". The speaker's face matches the line. Moves have sounds too: freezing → record scratch, angry → grumble, eye-roll → slide whistle, surprise or jump → boing. All sounds are made in code (no downloads, no copyright).
 
 Meme clips (Vlipsy, movies, games, TV) belong to their owners. On YouTube and Facebook they can trigger a copyright claim: the video may be muted, blocked in some countries, or have its earnings go to the owner. Keep clips short, and expect that risk if the channel is monetised.
 

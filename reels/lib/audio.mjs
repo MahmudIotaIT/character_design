@@ -174,6 +174,50 @@ function sfx(out, type, t) {
     }
   } else if (type === 'ding') {
     tone(out, t, 1046.5, 1.4, .18, 2.5, [1]); tone(out, t + .12, 1568, 1.4, .14, 2.5, [1]);
+  } else if (type === 'sparkle') {
+    // blush / love: quick twinkly arpeggio going up
+    [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(out, t + i * .06, f, .5, .07, 9, [1, .3]));
+  } else if (type === 'boing') {
+    // surprise / jump: springy pitch bend up with a wobble
+    sweep(out, t, .42, x => 160 + 380 * Math.min(1, x / .25) + 40 * Math.sin(x * 70), x => Math.exp(-x * 5) * Math.min(1, x / .01) * .26, [1, .35, .1]);
+  } else if (type === 'gulp') {
+    // awkward / nervous: two little gulps going down
+    sweep(out, t, .13, x => 420 - 1700 * x, x => Math.sin(Math.PI * x / .13) * .3, [1, .2]);
+    sweep(out, t + .2, .1, x => 300 - 1500 * x, x => Math.sin(Math.PI * x / .1) * .22, [1, .2]);
+  } else if (type === 'sad') {
+    // "wah wah wah waaah"
+    [[196, .28], [185, .28], [174.6, .28], [164.8, .9]].reduce((at, [f, d], i) => {
+      sweep(out, at, d, x => f * (1 + (i === 3 ? .02 * Math.sin(x * 32) : 0)), x => Math.min(1, x / .03, (d - x) / .08) * .11, [1, .7, .5, .35, .2]);
+      return at + d + .03;
+    }, t);
+  } else if (type === 'scratch') {
+    // freeze: record scratch
+    let seed = 11, lp = 0;
+    const n = Math.floor(.32 * SR);
+    for (let i = 0; i < n && s0 + i < out.length; i++) {
+      seed = (seed * 16807) % 2147483647; const w = seed / 2147483647 * 2 - 1, x = i / SR;
+      lp += (w - lp) * .35;
+      const f = x < .14 ? 900 - 4000 * x : 340 + 2600 * (x - .14);
+      out[s0 + i] += (lp * .5 + Math.sin(2 * Math.PI * f * x) * .5) * Math.sin(Math.PI * i / n) * .3;
+    }
+  } else if (type === 'grumble') {
+    // angry: low rumble
+    sweep(out, t, .7, x => 85 + 12 * Math.sin(x * 23), x => Math.min(1, x / .05, (.7 - x) / .15) * (.6 + .4 * Math.sin(x * 37)) * .3, [1, .8, .6, .4]);
+  } else if (type === 'whistle') {
+    // eye-roll: slide whistle going up and over
+    sweep(out, t, .45, x => 700 + 900 * Math.sin(Math.PI * x / .45), x => Math.min(1, x / .03, (.45 - x) / .06) * .08, [1, .1]);
+  }
+}
+
+// A tone whose pitch and level follow functions of time (seconds since it started).
+function sweep(out, t, dur, freq, amp, harm = [1]) {
+  const s0 = Math.floor(t * SR), n = Math.floor(dur * SR);
+  let ph = 0;
+  for (let i = 0; i < n && s0 + i < out.length; i++) {
+    const x = i / SR;
+    ph += 2 * Math.PI * freq(x) / SR;
+    let v = 0; harm.forEach((h, k) => { v += h * Math.sin(ph * (k + 1)); });
+    out[s0 + i] += v * amp(x);
   }
 }
 

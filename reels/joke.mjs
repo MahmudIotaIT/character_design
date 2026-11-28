@@ -6,7 +6,7 @@
 //   npm run joke -- --render          write it and render the reel
 //   npm run joke -- --count 7         write 7 scripts (a week)
 //   npm run joke -- --category Programming     (Misc, Pun, Programming, Spooky, Christmas; default Misc,Pun)
-//   npm run joke -- --outro ../../meems/Womenmemetemplate.mp4   (play a meme clip at the end)
+//   npm run joke -- --outro <clip>    (also play a clip at the end; the Women meme already opens every reel)
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -68,7 +68,7 @@ function makeScript(joke, episode) {
       `# Joke #${joke.id} (${joke.category}) from JokeAPI, https://v2.jokeapi.dev`,
       `Background: ${pick(['park', 'park', 'room'])}`,
       `Hook: ${pick([`Worst joke EVER 😭`, `Wait for ${listenerName}'s face 💀`, `${tellerName} thinks this is funny 😭`, `Rate this joke 1-10 👇`])}`,
-      outro ? `Outro: ${outro}` : 'End: none',
+      ...(outro ? [`Outro: ${outro}`] : []),
       '',
       'Scene 1',
       `${T} walks in.`,

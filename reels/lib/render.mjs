@@ -47,6 +47,25 @@ export async function renderVideo(tl, wav, outFile, onProgress = () => {}, { lou
   onProgress(frames, frames);
 }
 
+// The hook text alone on a transparent 1080x1920 PNG, to lay over the intro clip.
+export async function renderHookPng(text, file) {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+    await page.goto(pathToFileURL(STAGE).href);
+    await page.evaluate(text => {
+      for (const el of [document.documentElement, document.body, document.getElementById('stage')]) el.style.background = 'transparent';
+      document.getElementById('world').style.display = 'none';
+      const h = document.createElement('div');
+      h.className = 'hook'; h.textContent = text;
+      h.style.display = 'block'; h.style.transform = 'translateX(-50%) rotate(-2deg)';
+      document.getElementById('ui').appendChild(h);
+    }, text);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: file, omitBackground: true, type: 'png' });
+  } finally { await browser.close(); }
+}
+
 export async function renderStills(tl, times, file) {
   const { browser, shot } = await openStage(tl);
   try { const out = []; for (const t of times) out.push(await shot(t)); return out; }

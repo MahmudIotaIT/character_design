@@ -6,11 +6,18 @@
 //   npm run reel -- --timeline output/x/timeline.json   (re-render an edited timeline)
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseScript } from './lib/parse.mjs';
 import { plan } from './lib/plan.mjs';
 import { makeVoice, mix } from './lib/audio.mjs';
-import { renderVideo, renderStills } from './lib/render.mjs';
-import { addEnding, resolveMedia } from './lib/ending.mjs';
+import { renderVideo, renderStills, renderHookPng } from './lib/render.mjs';
+import { addEnding, resolveMedia, probe } from './lib/ending.mjs';
+
+// Every reel opens on the "Women... hahaha" meme as the hook, unless the script says "Intro: none" or names another clip.
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_INTRO = { file: path.join(ROOT, 'meems', 'Womenmemetemplate.mp4'), trim: [0.4, 3.6] };
+const parseTrim = s => { const m = (s || '').match(/([\d.]+)\s*[-–to]+\s*([\d.]+)/); return m ? [+m[1], +m[2]] : undefined; };
+const exists = f => fs.access(f).then(() => true, () => false);
 
 const args = process.argv.slice(2);
 const flag = (name, def) => { const i = args.indexOf('--' + name); if (i < 0) return def; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -61,8 +68,10 @@ if (timelineFile) {
   console.log(`   Voices: ${[...used].join(', ')}`);
   tl = plan(script, clips, { fps });
   tl.outro = resolveMedia(script.options.outro, scriptFile) || undefined;
-  const trim = (script.options['outro trim'] || '').match(/([\d.]+)\s*[-–to]+\s*([\d.]+)/);
-  if (tl.outro && trim) tl.outroTrim = [+trim[1], +trim[2]];
+  if (tl.outro) tl.outroTrim = parseTrim(script.options['outro trim']);
+  const intro = script.options.intro;
+  if (intro && !/^(none|off|no)$/i.test(intro)) { tl.intro = resolveMedia(intro, scriptFile); tl.introTrim = parseTrim(script.options['intro trim']); }
+  else if (!intro && await exists(DEFAULT_INTRO.file)) { tl.intro = DEFAULT_INTRO.file; tl.introTrim = DEFAULT_INTRO.trim; }
   tl.laugh = script.options.laugh && !/^(off|no|false|0)$/i.test(script.options.laugh) ? (/^(on|yes|true|1)$/i.test(script.options.laugh) ? 'on' : resolveMedia(script.options.laugh, scriptFile)) : undefined;
   await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
 }
@@ -85,8 +94,10 @@ if (stills) {
   for (let i = 0; i < stillTimes.length; i++) await fs.writeFile(path.join(dir, 'stills', `${String(i + 1).padStart(2, '0')}-${stillTimes[i]}s.jpg`), shots[i + 1]);
 }
 
-// captions for YouTube / Facebook upload
-const srt = tl.bubbles.map((b, i) => `${i + 1}\n${fmt(b.t0)} --> ${fmt(b.t1)}\n${b.text}\n`).join('\n');
+// captions for YouTube / Facebook upload (shifted by the intro clip, which comes first)
+let lead = 0;
+if (tl.intro && await exists(tl.intro)) { const d = (await probe(tl.intro)).dur; lead = tl.introTrim ? Math.min(d, tl.introTrim[1]) - tl.introTrim[0] : d; }
+const srt = tl.bubbles.map((b, i) => `${i + 1}\n${fmt(b.t0 + lead)} --> ${fmt(b.t1 + lead)}\n${b.text}\n`).join('\n');
 await fs.writeFile(path.join(dir, 'captions.srt'), srt);
 const title = tl.title || slug;
 await fs.writeFile(path.join(dir, 'post.txt'),
@@ -95,11 +106,22 @@ await fs.writeFile(path.join(dir, 'post.txt'),
 if (!noVideo) {
   const mp4 = path.join(dir, `${slug}.mp4`);
   const t0 = Date.now();
-  const ending = tl.outro || tl.laugh;
+  const ending = tl.intro || tl.outro || tl.laugh;
   const storyMp4 = ending ? path.join(dir, 'story.mp4') : mp4;
-  await renderVideo(tl, wav, storyMp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
+  // with an intro clip the hook text goes over the clip instead of over the story
+  let introOverlay, storyTl = tl;
+  if (tl.intro && tl.hook) {
+    await fs.mkdir(path.join(dir, 'parts'), { recursive: true });
+    introOverlay = path.join(dir, 'parts', 'hook.png');
+    await renderHookPng(tl.hook.text, introOverlay);
+    storyTl = Object.assign({}, tl, { hook: undefined });
+  }
+  await renderVideo(storyTl, wav, storyMp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
   process.stdout.write('\n');
-  if (ending) { console.log(`🎞  Adding ending:${tl.outro ? ' outro clip' : ''}${tl.laugh ? ' + loud laugh' : ''}`); await addEnding({ tl, dir, storyMp4, outMp4: mp4, outro: tl.outro, outroTrim: tl.outroTrim, laugh: tl.laugh, fps: tl.fps }); }
+  if (ending) {
+    console.log(`🎞  Adding${tl.intro ? ' intro clip (hook)' : ''}${tl.outro ? ' outro clip' : ''}${tl.laugh ? ' + loud laugh' : ''}`);
+    await addEnding({ tl, dir, storyMp4, outMp4: mp4, intro: tl.intro, introTrim: tl.introTrim, introOverlay, outro: tl.outro, outroTrim: tl.outroTrim, laugh: tl.laugh, fps: tl.fps });
+  }
   const { size } = await fs.stat(mp4);
   console.log(`✅ ${mp4}  (${(size / 1e6).toFixed(1)} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s to render)`);
 }

@@ -43,6 +43,28 @@ const RULES = [
 ];
 const PROP_WORDS = { rose: /\b(rose|flower|bouquet)s?\b/ };
 
+// Small reactions so nobody stands there blank: blushing at sweet talk, gulping at money talk,
+// a jump at shouting, a sad face at insults. Each one comes with its own sound.
+const MOODS = {
+  blush: { action: 'shy', face: { happy: 1, blush: 1 }, sfx: 'sparkle', dur: 1.6 },
+  smitten: { action: 'shy', face: { happy: 1, blush: 1, hearts: .9 }, sfx: 'sparkle', dur: 2.2 },
+  awkward: { action: 'nervous', face: { smile: .15, mouthW: .5, eyeOpen: 1.25, sweat: 1 }, sfx: 'gulp', dur: 1.4 },
+  shock: { action: 'surprised', face: { eyeOpen: 1.4, mouthOpen: .8, mouthW: .45, smile: 0, bang: 1 }, sfx: 'boing', dur: 1.1 },
+  hurt: { action: 'sad', face: { smile: -1, eyeOpen: .75, tear: .8 }, sfx: 'sad', dur: 1.8 }
+};
+export function moodOf(text) {
+  const low = text.toLowerCase();
+  if (/\b(terrible|worst|stupid|ugly|hate|boring|loser|never|break up|dumb|lame|awful)\b|\bwhy am i\b|\bwant (those|that|my) .*\bback\b/.test(low)) return 'hurt';
+  if (/\b(income|salary|money|pay|bills?|rich|expensive|broke|cost|price|shopping)\b/.test(low)) return 'awkward';
+  if (/\b(girlfriend|boyfriend|love|marry|date|special|beautiful|pretty|cute|hott?er|kiss|darling|sweetheart)\b/.test(low)) return 'blush';
+  return null;
+}
+// How the speaker looks while saying a line
+const SPEAK_FACE = { hurt: { smile: -.5, eyeOpen: .75, mouthW: .75 }, blush: { blush: .9 }, awkward: { eyeOpen: .85 } };
+// Sounds for moves written in the directions
+const ACTION_SFX = { surprised: 'boing', jump: 'boing', angry: 'grumble', sad: 'sad', love: 'sparkle', shy: 'sparkle', propose: 'sparkle', nervous: 'gulp', sneak: 'gulp', eyeroll: 'whistle' };
+const NO_REACT = new Set(['angry', 'sad', 'sleep', 'sit']);
+
 const splitSentences = t => t.split(/(?<=[.!?;])\s+|\s*[.!?;]+$/).map(s => s.trim()).filter(Boolean);
 const splitClauses = s => s.split(/,\s*(?:and\s+|then\s+)?|\s+(?:and then|then|and|while|before|after)\s+/i).map(c => c.trim()).filter(Boolean);
 
@@ -88,6 +110,20 @@ export function plan(script, clips, opts = {}) {
   const setState = (c, t0, st, extra = {}) => { c.state = st; push(c, t0, Object.assign({}, st, extra)); };
   const partner = c => ids.map(i => C[i]).find(o => o !== c);
   const toward = (c, action) => { const p = partner(c); return p && p.x < c.x ? action + '.m' : action; };
+  const lastReact = {};
+  function react(c, mood, t) {
+    const m = MOODS[mood];
+    if (!m || !c || !c.on || c.state.frozen) return;
+    const base = c.state.action.replace('.m', '').split('+')[0];
+    if (NO_REACT.has(base) || lastSeg(c).t0 > t + 1e-6) return;
+    if (lastReact[c.id] !== undefined && t - lastReact[c.id] < 1.5) return;
+    // in a held pose (kneeling, arms folded...) only the face reacts
+    const seg = KEEP.has(base) ? Object.assign({}, c.state, { face: Object.assign({}, c.state.face || {}, m.face) })
+      : { action: m.action === 'nervous' ? toward(c, 'nervous') : m.action, face: m.face };
+    push(c, t, Object.assign(seg, { blend: .25, sfx: m.sfx }));
+    push(c, t + m.dur, Object.assign({}, c.state, { blend: .35 }));
+    lastReact[c.id] = t;
+  }
 
   const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), view: (script.options.view || 'side').toLowerCase(), lines: [], bubbles: [], sfx: [] };
   let T = fast ? 0 : .5, started = false, lastSpeaker = ids[0], spoke = false;
@@ -156,6 +192,8 @@ export function plan(script, clips, opts = {}) {
             if (['offer', 'propose', 'wave', 'nervous', 'sneak'].includes(action)) action = toward(c, action);
             d = r.dur * slow;
             if (r.kind === 'pose') setState(c, t, { action }, { blend: .35 * slow });
+            // being offered something (a rose!) makes the other one happy
+            if (/^(offer|propose)/.test(action)) react(partner(c), 'smitten', t + .5);
             else { push(c, t, { action, blend: .3 }); push(c, t + d, Object.assign({}, c.state, { blend: .35 })); }
           }
           longest = Math.max(longest, d);
@@ -192,7 +230,18 @@ export function plan(script, clips, opts = {}) {
       else if (!KEEP.has(c.state.action.replace('.m', '')) && !c.state.frozen) action = 'talk';
       // a shocked line leaves them unimpressed, arms folded
       if (action === 'surprised') c.state = { action: 'fold' };
-      if (action) { push(c, t0, { action, blend: .25 }); push(c, end + .1, Object.assign({}, c.state, { blend: .35 })); }
+      const face = (action === 'talk' || action === 'shout') ? SPEAK_FACE[moodOf(b.text)] || (/!/.test(b.text) ? { eyeOpen: 1.15 } : null) : null;
+      if (action) { push(c, t0, Object.assign({ action, blend: .25 }, face ? { face } : {})); push(c, end + .1, Object.assign({}, c.state, { blend: .35 })); }
+    }
+    // the one listening reacts as the line lands
+    const listener = c ? partner(c) : null;
+    if (listener) {
+      let mood = shout ? 'shock' : moodOf(b.text);
+      // no blushing if their own next line is a dig ("Can I pay my bills with that?") or a "Hmm..."
+      const bi = script.beats.indexOf(b);
+      const reply = script.beats.slice(bi + 1).find(x => x.type === 'line' && x.speaker === listener.id);
+      if (mood === 'blush' && reply && (['awkward', 'hurt'].includes(moodOf(reply.text)) || /^(hmm+|umm+|well)\b/i.test(reply.text))) mood = null;
+      react(listener, mood, Math.max(t0 + .3, end - .15));
     }
     out.lines.push({ speaker: b.speaker, t0: +voiceAt.toFixed(3), dur: +clip.dur.toFixed(3), audio: clip.file, env: clip.env, words: clip.words });
     out.bubbles.push({ t0: +t0.toFixed(3), t1: +(end + .3).toFixed(3), speaker: b.speaker, name: b.name, text: b.text, style: shout ? 'shout' : (/think/.test(paren) ? 'think' : '') });
@@ -203,8 +252,8 @@ export function plan(script, clips, opts = {}) {
   void lastSpeaker;
 
   T += out.reaction ? 1.6 : .5;  // give a final reaction time to land
-  // An outro clip or a closing laugh replaces the "THE END" card
-  const noCard = script.options.outro || /^(on|yes|true|1)$/i.test(script.options.laugh || '') || /^(none|off|no)$/i.test(script.options.end || '');
+  // No "THE END" card unless the script asks for one with "End: <text>"
+  const noCard = !script.options.end || /^(none|off|no)$/i.test(script.options.end);
   out.endAt = noCard ? undefined : +T.toFixed(3);
   out.endText = script.endText || script.options.end || 'THE END';
   out.endSub = script.options.subtitle || '';
@@ -213,6 +262,18 @@ export function plan(script, clips, opts = {}) {
   out.music = /^(on|yes|true|1)$/i.test(script.options.music || 'off');   // no music bed unless asked for
   out.captions = (script.options.captions || 'karaoke').toLowerCase();   // karaoke: big word-by-word captions; bubbles: speech bubbles
   if (script.options.hook) out.hook = { text: script.options.hook, t0: 0, t1: 2.6 };
+  // sounds that go with faces and moves (each kind at most once every 3.5 s per character)
+  for (const id of ids) {
+    const last = {};
+    for (const sg of C[id].segs) {
+      const base = sg.action.split('+')[0].replace('.m', '');
+      const type = sg.sfx || (sg.hold && sg.face === FREEZE_FACE ? 'scratch' : ACTION_SFX[base]);
+      if (type && sg.t0 < T && (last[type] === undefined || sg.t0 - last[type] > 3.5)) { out.sfx.push({ t: sg.t0, type }); last[type] = sg.t0; }
+    }
+  }
+  // the same sound twice within a second (e.g. both jump at a "WHAT?!") is once
+  out.sfx.sort((a, b) => a.t - b.t);
+  out.sfx = out.sfx.filter((e, i, all) => e.type === 'pop' || !all.slice(0, i).some(o => o.type === e.type && e.t - o.t < 1));
   out.chars = ids.map(id => ({ id, kind: C[id].kind, segs: C[id].segs, props: C[id].props }));
   return out;
 }
