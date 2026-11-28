@@ -39,3 +39,7 @@ The first version of him, kept as an alternative outfit:
 ## Actions
 
 All 18: idle, stand proud, wave, talk, sit, sleep, wake up, walk, run, jump, dance, cheer, love, sad, surprised, think, yes, no. See `docs/rig-reference.md`. The 3D versions have 17, with no "stand proud".
+
+## Side view
+
+In reels, characters turn side-on (profile) to face each other. The profile has one eye at the front, the mouth at the front edge, and arms and legs that swing forward and back. Tiko's tie hangs at the front of his chest, and his hair curl stays on top. Facing left is the same drawing mirrored. Drawn in `reels/engine/rig.js`.

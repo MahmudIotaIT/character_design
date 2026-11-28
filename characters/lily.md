@@ -35,3 +35,7 @@ She is drawn in exactly the same line style as Tiko so the two read as a pair.
 ## Actions
 
 The same 18 as Tiko: idle, stand proud, wave, talk, sit, sleep, wake up, walk, run, jump, dance, cheer, love, sad, surprised, think, yes, no.
+
+## Side view
+
+In reels, characters turn side-on (profile) to face each other. The profile has one eye at the front, the mouth at the front edge, and arms and legs that swing forward and back. Lily's ponytail and blue hair tie sit at the back of her head, her fringe sweeps to the front, and her bow is seen side-on at the neck. Facing left is the same drawing mirrored. Drawn in `reels/engine/rig.js`.

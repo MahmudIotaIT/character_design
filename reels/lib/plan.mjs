@@ -85,7 +85,7 @@ export function plan(script, clips, opts = {}) {
   const partner = c => ids.map(i => C[i]).find(o => o !== c);
   const toward = (c, action) => { const p = partner(c); return p && p.x < c.x ? action + '.m' : action; };
 
-  const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), lines: [], bubbles: [], sfx: [] };
+  const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), view: (script.options.view || 'side').toLowerCase(), lines: [], bubbles: [], sfx: [] };
   let T = .5, started = false, lastSpeaker = ids[0];
 
   function move(c, x1, action, speed, t) {

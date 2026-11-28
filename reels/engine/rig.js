@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0 };
+  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0 };
   const FACE_KEYS = ['eyeOpen', 'happy', 'closed', 'pupX', 'pupY', 'smile', 'mouthOpen', 'mouthW', 'blush', 'tear', 'sweat', 'bang', 'quest', 'faceX', 'faceY', 'hearts', 'zzz'];
   const ARM_KEYS = ['lSh', 'lEl', 'rSh', 'rEl', 'propBehind', 'propL'];
 
@@ -99,8 +99,15 @@
     const body = tiko
       ? 'M370,338 Q400,326 430,338 Q440,420 438,482 Q436,506 400,506 Q364,506 362,482 Q360,420 370,338 Z'
       : 'M374,338 Q400,327 426,338 Q438,420 466,498 Q400,518 334,498 Q362,420 374,338 Z';
-    const hairBack = tiko ? '<path class="hair" d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/>';
-    const hairFront = tiko ? '' : `<g clip-path="url(#hc${id})"><path class="hair" d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/></g><circle cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/>`;
+    // side view (profile facing right)
+    const bodyS = tiko
+      ? 'M386,338 Q406,328 424,340 Q434,420 432,482 Q430,506 408,506 Q384,506 380,482 Q376,420 386,338 Z'
+      : 'M386,338 Q406,328 424,340 Q444,420 474,498 Q412,514 350,498 Q376,420 386,338 Z';
+    const tieS = tiko
+      ? '<g class="sv" stroke-width="5"><path d="M421,344 L431,344 L444,440 L436,456 L427,443 Z" fill="#8cc4f5"/><path d="M425,370 L436,364 M427,394 L440,388 M429,418 L442,412" stroke="#2f6fd0" stroke-width="5"/></g>'
+      : '<g class="sv" stroke-width="5"><path d="M424,352 L444,338 L446,366 Z" fill="#8cc4f5"/><path d="M432,350 L442,344" stroke="#2f6fd0" stroke-width="4"/><circle cx="424" cy="352" r="7" fill="#8cc4f5"/></g>';
+    const hairBack = tiko ? '<path class="hair" d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path class="fv" d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/><path class="sv" d="M322,200 C252,186 236,276 280,332 C282,298 296,268 318,252 Z" fill="#fff"/>';
+    const hairFront = tiko ? '' : `<g clip-path="url(#hc${id})"><path class="hair fv" d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/><path class="sv" d="M330,196 C362,170 410,158 448,168 C462,186 470,206 476,232 C484,214 488,200 490,224"/></g><circle class="fv" cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/><circle class="sv" cx="324" cy="204" r="9" fill="#8cc4f5" stroke-width="5"/>`;
     const lash = d => tiko ? '' : `<path d="M${-8 * d},-9 L${-15 * d},-15 M${-3 * d},-13 L${-7 * d},-21" stroke-width="4"/>`;
     const eye = (c, d) => `<g class="${c}">${lash(d)}<ellipse class="ball" cx="0" cy="0" rx="7" ry="11" fill="#111" stroke="none"/><path class="arcUp" d="M-13,5 Q0,-14 13,5"/><path class="arcDn" d="M-12,0 Q0,10 12,0"/></g>`;
     const arm = c => `<g class="${c}"><path d="M0,0 L0,62"/><g class="fore"><path d="M0,0 L0,58"/></g></g>`;
@@ -110,7 +117,7 @@
 <g class="rig" stroke="#111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">
 <g class="propB"></g>
 ${leg('legL', -22)}${leg('legR', 22)}
-<g class="body"><path d="${body}" fill="#fff"/>${tie}</g>
+<g class="body"><path class="fv" d="${body}" fill="#fff"/><path class="sv" d="${bodyS}" fill="#fff"/><g class="fv">${tie}</g>${tieS}</g>
 <g class="head">${hairBack}<circle cx="400" cy="250" r="92" fill="#fff"/>${hairFront}
 <path class="sweat" d="M0,-14 C-10,2 -9,13 0,13 C9,13 10,2 0,-14 Z" fill="#8fd4ff" stroke-width="4"/>
 <g clip-path="url(#hc${id})"><g class="face" stroke-width="6">
@@ -151,6 +158,23 @@ ${arm('armL')}${arm('armR')}
     P.quest.textContent = '?';
     P.bang.innerHTML = '<path d="M-11,-70 L11,-70 L6,-8 L-6,-8 Z" fill="#ff5a4a" stroke-width="6"/><circle cx="0" cy="18" r="11" fill="#ff5a4a" stroke-width="6"/>';
 
+    // 0 = front view, 1 = side view facing right, -1 = side view facing left (mirrored)
+    let view = null;
+    const fvs = g.querySelectorAll('.fv'), svs = g.querySelectorAll('.sv');
+    function setView(v) {
+      if (v === view) return;
+      view = v;
+      const side = v !== 0;
+      fvs.forEach(e => { e.style.display = side ? 'none' : ''; });
+      svs.forEach(e => { e.style.display = side ? '' : 'none'; });
+      el.eyeR.style.display = side ? 'none' : '';
+      el.blushL.style.display = side ? 'none' : '';
+      el.blushR.setAttribute('cx', side ? 446 : 462);
+      el.legL.querySelector('.shin path').setAttribute('d', `M0,0 L0,78 L${side ? 22 : -22},78`);
+      // the far arm goes behind the body in profile
+      el.rig.insertBefore(el.armL, side ? el.legL : el.armR);
+    }
+    setView(0);
     let prop = null;
     function setProp(name) {
       if (name === prop) return;
@@ -159,6 +183,12 @@ ${arm('armL')}${arm('armR')}
     }
     const leg = (g, hx, dir, hip, knee, lift) => { g.setAttribute('transform', `translate(${hx},502) rotate(${(dir * (hip + lift * 70)).toFixed(2)})`); g.querySelector('.shin').setAttribute('transform', `translate(0,78) rotate(${(dir * (knee - lift * 140)).toFixed(2)})`); };
     const arm = (g, sx, dir, sh, elb) => { g.setAttribute('transform', `translate(${sx},364) rotate(${(dir * sh).toFixed(2)})`); g.querySelector('.fore').setAttribute('transform', `translate(0,62) rotate(${(dir * elb).toFixed(2)})`); };
+    const legSide = (g, hx, hip, knee, lift) => {
+      const stat = max(0, hip), fwd = stat + lift * 70;
+      const bend = lift * 140 + (knee < 0 ? -knee : knee > 40 ? knee : stat);
+      g.setAttribute('transform', `translate(${hx},502) rotate(${(-fwd).toFixed(2)})`);
+      g.querySelector('.shin').setAttribute('transform', `translate(0,78) rotate(${bend.toFixed(2)})`);
+    };
     const hand = (sx, dir, sh, elb) => { const a1 = dir * sh * D, a2 = a1 + dir * elb * D; return [sx - 62 * sin(a1) - 58 * sin(a2), 364 + 62 * Math.cos(a1) + 58 * Math.cos(a2)]; };
     function eye(g, cx, p, blink, sxf = 1) {
       const open = p.eyeOpen * blink, closed = p.closed > .5, happy = !closed && p.happy > .5;
@@ -171,30 +201,41 @@ ${arm('armL')}${arm('armR')}
       ball.setAttribute('rx', (7 * min(1.2, max(1, open))).toFixed(1));
     }
     function draw(p, now) {
-      el.rig.setAttribute('transform', `translate(${p.x.toFixed(2)},${p.y.toFixed(2)}) translate(400,662) rotate(${p.rot.toFixed(2)}) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)}) translate(-400,-662)`);
-      leg(el.legL, 386, 1, p.lHip, p.lKnee, p.lLift); leg(el.legR, 414, -1, p.rHip, p.rKnee, p.rLift);
-      arm(el.armL, 368, 1, p.lSh, p.lEl); arm(el.armR, 432, -1, p.rSh, p.rEl);
-      // look: -1 = turned to screen left, +1 = turned to screen right (a 3/4 head turn)
-      const L = clamp(p.look, -1, 1), aL = abs(L);
+      const V = abs(p.side) > .5 ? (p.side > 0 ? 1 : -1) : 0;
+      setView(V);
+      const mir = V < 0 ? 'translate(800,0) scale(-1,1) ' : '';
+      el.rig.setAttribute('transform', `${mir}translate(${(V < 0 ? -p.x : p.x).toFixed(2)},${p.y.toFixed(2)}) translate(400,662) rotate(${p.rot.toFixed(2)}) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)}) translate(-400,-662)`);
+      if (V) {
+        legSide(el.legL, 396, p.lHip, p.lKnee, p.lLift); legSide(el.legR, 414, p.rHip, p.rKnee, p.rLift);
+        arm(el.armL, 404, -1, p.lSh - 14, p.lEl); arm(el.armR, 404, -1, p.rSh - 14, p.rEl);
+      } else {
+        leg(el.legL, 386, 1, p.lHip, p.lKnee, p.lLift); leg(el.legR, 414, -1, p.rHip, p.rKnee, p.rLift);
+        arm(el.armL, 368, 1, p.lSh, p.lEl); arm(el.armR, 432, -1, p.rSh, p.rEl);
+      }
+      // look: -1 = turned to screen left, +1 = turned to screen right (a 3/4 head turn, front view only)
+      const L = V ? 0 : clamp(p.look, -1, 1), aL = abs(L);
       const tx = (400 + 10 * L).toFixed(1);
       el.tie.setAttribute('transform', kind === 'lily' ? `translate(${tx},348) rotate(${(p.tie * .4).toFixed(2)})` : `translate(${tx},346) rotate(${p.tie.toFixed(2)})`);
       if (el.hair) el.hair.setAttribute('transform', `translate(${(kind === 'lily' ? 16 : -6) * L},0)`);
       el.head.setAttribute('transform', `translate(0,${p.headY.toFixed(2)}) rotate(${p.headR.toFixed(2)} 400 342)`);
       el.face.setAttribute('transform', `translate(${(p.faceX + 30 * L).toFixed(2)},${p.faceY.toFixed(2)})`);
       const bl = (now % 3.6) < .13 ? .12 : 1;
-      eye(el.eyeL, 368 + 7 * aL, p, bl, L > 0 ? 1 - .3 * L : 1); eye(el.eyeR, 432 - 7 * aL, p, bl, L < 0 ? 1 + .3 * L : 1);
-      const M = 400 + 6 * L, w = 36 * p.mouthW * (1 - .15 * aL), y = 282, s = p.smile, o = max(p.mouthOpen, p.talk);
+      if (V) eye(el.eyeL, 440, p, bl);
+      else { eye(el.eyeL, 368 + 7 * aL, p, bl, L > 0 ? 1 - .3 * L : 1); eye(el.eyeR, 432 - 7 * aL, p, bl, L < 0 ? 1 + .3 * L : 1); }
+      const M = V ? 460 : 400 + 6 * L, w = V ? 19 * p.mouthW : 36 * p.mouthW * (1 - .15 * aL), dk = V ? .6 : 1, y = 282, s = p.smile, o = max(p.mouthOpen, p.talk);
       const a = (M - w).toFixed(1), b = (M + w).toFixed(1), m = M.toFixed(1);
-      if (o < .08) { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + 38 * s).toFixed(1)} ${b},${y}`); el.mouth.setAttribute('fill', 'none'); }
-      else { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + 6 * s - 10 * o * (1 - abs(s))).toFixed(1)} ${b},${y} Q${m},${(y + 36 * s + 44 * o).toFixed(1)} ${a},${y} Z`); el.mouth.setAttribute('fill', '#fff'); }
+      if (o < .08) { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + 38 * s * dk).toFixed(1)} ${b},${y}`); el.mouth.setAttribute('fill', 'none'); }
+      else { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + (6 * s - 10 * o * (1 - abs(s))) * dk).toFixed(1)} ${b},${y} Q${m},${(y + (36 * s + 44 * o) * dk).toFixed(1)} ${a},${y} Z`); el.mouth.setAttribute('fill', '#fff'); }
       el.blushL.setAttribute('opacity', (p.blush * (L > 0 ? 1 - .7 * L : 1)).toFixed(2)); el.blushR.setAttribute('opacity', (p.blush * (L < 0 ? 1 + .7 * L : 1)).toFixed(2));
-      const tq = (now * .7) % 1; el.tear.setAttribute('transform', `translate(${(352 + p.pupX).toFixed(1)},${(262 + tq * 44).toFixed(1)}) scale(${(.6 + tq * .5).toFixed(2)})`); el.tear.setAttribute('opacity', (p.tear * (1 - tq * tq)).toFixed(2));
-      const sq = (now * .9) % 1; el.sweat.setAttribute('transform', `translate(318,${(182 + sq * 34).toFixed(1)}) scale(${(.8 + sq * .3).toFixed(2)})`); el.sweat.setAttribute('opacity', (p.sweat * (1 - sq * sq)).toFixed(2));
+      const tearX = V ? 436 : 352, sweatX = V ? 508 : 318;
+      const tq = (now * .7) % 1; el.tear.setAttribute('transform', `translate(${(tearX + p.pupX).toFixed(1)},${(262 + tq * 44).toFixed(1)}) scale(${(.6 + tq * .5).toFixed(2)})`); el.tear.setAttribute('opacity', (p.tear * (1 - tq * tq)).toFixed(2));
+      const sq = (now * .9) % 1; el.sweat.setAttribute('transform', `translate(${sweatX},${(182 + sq * 34).toFixed(1)}) scale(${(.8 + sq * .3).toFixed(2)})`); el.sweat.setAttribute('opacity', (p.sweat * (1 - sq * sq)).toFixed(2));
       if (prop) {
         const left = p.propL > .5;
-        const [hx, hy] = left ? hand(368, 1, p.lSh, p.lEl) : hand(432, -1, p.rSh, p.rEl);
+        const [hx, hy] = V ? (left ? hand(404, -1, p.lSh - 14, p.lEl) : hand(404, -1, p.rSh - 14, p.rEl))
+          : (left ? hand(368, 1, p.lSh, p.lEl) : hand(432, -1, p.rSh, p.rEl));
         const tf = `translate(${hx.toFixed(1)},${hy.toFixed(1)})`;
-        const behind = p.propBehind > .5;
+        const behind = p.propBehind > .5 || (V && left);
         el.propF.setAttribute('transform', tf); el.propB.setAttribute('transform', tf);
         el.propF.style.display = behind ? 'none' : ''; el.propB.style.display = behind ? '' : 'none';
       }

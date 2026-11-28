@@ -103,10 +103,11 @@
     chars.forEach(c => {
       const segs = c.def.segs, i = c.i, s = segs[i];
       let p = poseFor(s, t);
-      p.look = lookFor(c, s);
+      const sideFor = (c, s) => (s.view || TL.view || 'side') === 'front' ? 0 : lookFor(c, s) / .85 > .5 ? 1 : lookFor(c, s) / .85 < -.5 ? -1 : (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) ? Math.sign(s.x1 - s.x0) : 0;
+      p.look = lookFor(c, s); p.side = sideFor(c, s);
       if (i > 0) {
         const k = ease(clamp((t - s.t0) / (s.blend || .35), 0, 1));
-        if (k < 1) { const q = poseFor(segs[i - 1], t); q.look = lookFor(c, segs[i - 1]); p = Rig.mix(q, p, k); }
+        if (k < 1) { const q = poseFor(segs[i - 1], t); q.look = lookFor(c, segs[i - 1]); q.side = sideFor(c, segs[i - 1]); p = Rig.mix(q, p, k); }
       }
       // lip sync from the voice envelope
       let talk = 0;

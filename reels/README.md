@@ -47,6 +47,7 @@ THE END.
 | Line | Values |
 |---|---|
 | `Background:` | `park` (default), `room`, `plain` |
+| `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
 | `Music:` | `on` (default), `off` |
 | `Speed:` | Speaking speed, words per minute (default 185) |
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
