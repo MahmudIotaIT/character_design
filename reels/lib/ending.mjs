@@ -28,9 +28,7 @@ async function probe(file) {
 async function laughScene(tl, dir, laughOpt, fps) {
   await fs.mkdir(path.join(dir, 'parts'), { recursive: true });
   let clip;
-  // "Laugh: on" uses the bundled laugh (mixkit.co "Cartoon laugh voice" + "Crowd laugh" + "Human male casual laugh", free licence)
-  const bundled = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'assets', 'laugh.wav');
-  const custom = !ON.test(laughOpt) ? laughOpt : (await fs.access(bundled).then(() => bundled, () => null));
+  const custom = !ON.test(laughOpt) ? laughOpt : null;
   if (custom) {
     const wav = path.join(dir, 'parts', 'laugh.wav');
     await run('ffmpeg', ['-v', 'error', '-y', '-i', custom, '-ac', '1', '-ar', '48000', wav]);
