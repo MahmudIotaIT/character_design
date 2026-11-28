@@ -92,12 +92,21 @@
 
   window.renderAt = function (t) {
     const S = TL.scale, G = TL.ground;
+    // where everyone stands this frame, so they can look at each other
+    chars.forEach(c => { c.i = segAt(c.def.segs, t); c.x = segX(c.def.segs[c.i], t); });
+    const lookFor = (c, s) => {
+      if (s.look !== undefined) return s.look;
+      if (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) return Math.sign(s.x1 - s.x0);
+      const other = chars.find(o => o !== c && o.x > -60 && o.x < 1140);
+      return other ? clamp((other.x - c.x) / 150, -1, 1) * .85 : 0;
+    };
     chars.forEach(c => {
-      const segs = c.def.segs, i = segAt(segs, t), s = segs[i];
+      const segs = c.def.segs, i = c.i, s = segs[i];
       let p = poseFor(s, t);
+      p.look = lookFor(c, s);
       if (i > 0) {
         const k = ease(clamp((t - s.t0) / (s.blend || .35), 0, 1));
-        if (k < 1) p = Rig.mix(poseFor(segs[i - 1], t), p, k);
+        if (k < 1) { const q = poseFor(segs[i - 1], t); q.look = lookFor(c, segs[i - 1]); p = Rig.mix(q, p, k); }
       }
       // lip sync from the voice envelope
       let talk = 0;
@@ -111,7 +120,7 @@
       for (const q of c.def.props || []) if (t >= q.t) prop = q.prop;
       c.rig.setProp(prop);
       c.rig.draw(p, t);
-      const x = segX(s, t);
+      const x = c.x;
       const flip = c.def.flip ? -1 : 1;
       c.wrap.setAttribute('transform', `translate(${(x - 400 * S * flip).toFixed(1)},${(G - 668 * S).toFixed(1)}) scale(${(S * flip).toFixed(3)},${S.toFixed(3)})`);
       c.state = { x, headTop: G + (158 - 668 + p.y + p.headY) * S };

@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0 };
+  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0 };
   const FACE_KEYS = ['eyeOpen', 'happy', 'closed', 'pupX', 'pupY', 'smile', 'mouthOpen', 'mouthW', 'blush', 'tear', 'sweat', 'bang', 'quest', 'faceX', 'faceY', 'hearts', 'zzz'];
   const ARM_KEYS = ['lSh', 'lEl', 'rSh', 'rEl', 'propBehind', 'propL'];
 
@@ -99,13 +99,13 @@
     const body = tiko
       ? 'M370,338 Q400,326 430,338 Q440,420 438,482 Q436,506 400,506 Q364,506 362,482 Q360,420 370,338 Z'
       : 'M374,338 Q400,327 426,338 Q438,420 466,498 Q400,518 334,498 Q362,420 374,338 Z';
-    const hairBack = tiko ? '<path d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/>';
-    const hairFront = tiko ? '' : '<path d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/><circle cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/>';
+    const hairBack = tiko ? '<path class="hair" d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/>';
+    const hairFront = tiko ? '' : `<g clip-path="url(#hc${id})"><path class="hair" d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/></g><circle cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/>`;
     const lash = d => tiko ? '' : `<path d="M${-8 * d},-9 L${-15 * d},-15 M${-3 * d},-13 L${-7 * d},-21" stroke-width="4"/>`;
     const eye = (c, d) => `<g class="${c}">${lash(d)}<ellipse class="ball" cx="0" cy="0" rx="7" ry="11" fill="#111" stroke="none"/><path class="arcUp" d="M-13,5 Q0,-14 13,5"/><path class="arcDn" d="M-12,0 Q0,10 12,0"/></g>`;
     const arm = c => `<g class="${c}"><path d="M0,0 L0,62"/><g class="fore"><path d="M0,0 L0,58"/></g></g>`;
     const leg = (c, f) => `<g class="${c}"><path d="M0,0 L0,78"/><g class="shin"><path d="M0,0 L0,78 L${f},78"/></g></g>`;
-    return `<defs><clipPath id="${clip}"><path d="${tiko ? TIE : BOW}"/></clipPath></defs>
+    return `<defs><clipPath id="${clip}"><path d="${tiko ? TIE : BOW}"/></clipPath><clipPath id="hc${id}"><circle cx="400" cy="250" r="94"/></clipPath></defs>
 <ellipse class="shadow" cx="400" cy="668" rx="110" ry="11" fill="#000" opacity=".09"/>
 <g class="rig" stroke="#111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">
 <g class="propB"></g>
@@ -113,12 +113,12 @@ ${leg('legL', -22)}${leg('legR', 22)}
 <g class="body"><path d="${body}" fill="#fff"/>${tie}</g>
 <g class="head">${hairBack}<circle cx="400" cy="250" r="92" fill="#fff"/>${hairFront}
 <path class="sweat" d="M0,-14 C-10,2 -9,13 0,13 C9,13 10,2 0,-14 Z" fill="#8fd4ff" stroke-width="4"/>
-<g class="face" stroke-width="6">
+<g clip-path="url(#hc${id})"><g class="face" stroke-width="6">
 <ellipse class="blushL" cx="338" cy="278" rx="16" ry="9" fill="#ffb3bd" stroke="none"/>
 <ellipse class="blushR" cx="462" cy="278" rx="16" ry="9" fill="#ffb3bd" stroke="none"/>
 ${eye('eyeL', 1)}${eye('eyeR', -1)}
 <path class="tear" d="M0,-12 C-9,2 -8,12 0,12 C8,12 9,2 0,-12 Z" fill="#8fd4ff" stroke-width="4"/>
-<path class="mouth" d=""/></g></g>
+<path class="mouth" d=""/></g></g></g>
 ${arm('armL')}${arm('armR')}
 <g class="propF"></g>
 </g>
@@ -138,7 +138,7 @@ ${arm('armL')}${arm('armR')}
     const g = document.createElementNS(NS, 'g');
     g.innerHTML = template(kind, id);
     const q = s => g.querySelector('.' + s);
-    const el = {}; ['rig', 'legL', 'legR', 'head', 'face', 'eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'tie', 'shadow', 'tear', 'sweat', 'blushL', 'blushR', 'propF', 'propB', 'fx'].forEach(k => { el[k] = q(k); });
+    const el = {}; ['hair', 'rig', 'legL', 'legR', 'head', 'face', 'eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'tie', 'shadow', 'tear', 'sweat', 'blushL', 'blushR', 'propF', 'propB', 'fx'].forEach(k => { el[k] = q(k); });
     const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); el.fx.appendChild(e); return e; };
     const P = {
       z: [0, 1, 2].map(() => mk('path', { d: ZED, fill: 'none', 'stroke-width': 6 })),
@@ -160,9 +160,9 @@ ${arm('armL')}${arm('armR')}
     const leg = (g, hx, dir, hip, knee, lift) => { g.setAttribute('transform', `translate(${hx},502) rotate(${(dir * (hip + lift * 70)).toFixed(2)})`); g.querySelector('.shin').setAttribute('transform', `translate(0,78) rotate(${(dir * (knee - lift * 140)).toFixed(2)})`); };
     const arm = (g, sx, dir, sh, elb) => { g.setAttribute('transform', `translate(${sx},364) rotate(${(dir * sh).toFixed(2)})`); g.querySelector('.fore').setAttribute('transform', `translate(0,62) rotate(${(dir * elb).toFixed(2)})`); };
     const hand = (sx, dir, sh, elb) => { const a1 = dir * sh * D, a2 = a1 + dir * elb * D; return [sx - 62 * sin(a1) - 58 * sin(a2), 364 + 62 * Math.cos(a1) + 58 * Math.cos(a2)]; };
-    function eye(g, cx, p, blink) {
+    function eye(g, cx, p, blink, sxf = 1) {
       const open = p.eyeOpen * blink, closed = p.closed > .5, happy = !closed && p.happy > .5;
-      g.setAttribute('transform', `translate(${(cx + p.pupX).toFixed(1)},${(236 + p.pupY).toFixed(1)})`);
+      g.setAttribute('transform', `translate(${(cx + p.pupX).toFixed(1)},${(236 + p.pupY).toFixed(1)}) scale(${sxf.toFixed(3)},1)`);
       const ball = g.querySelector('.ball');
       ball.style.display = closed || happy ? 'none' : '';
       g.querySelector('.arcUp').style.display = happy ? '' : 'none';
@@ -174,14 +174,20 @@ ${arm('armL')}${arm('armR')}
       el.rig.setAttribute('transform', `translate(${p.x.toFixed(2)},${p.y.toFixed(2)}) translate(400,662) rotate(${p.rot.toFixed(2)}) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)}) translate(-400,-662)`);
       leg(el.legL, 386, 1, p.lHip, p.lKnee, p.lLift); leg(el.legR, 414, -1, p.rHip, p.rKnee, p.rLift);
       arm(el.armL, 368, 1, p.lSh, p.lEl); arm(el.armR, 432, -1, p.rSh, p.rEl);
-      el.tie.setAttribute('transform', kind === 'lily' ? `translate(400,348) rotate(${(p.tie * .4).toFixed(2)})` : `translate(400,346) rotate(${p.tie.toFixed(2)})`);
+      // look: -1 = turned to screen left, +1 = turned to screen right (a 3/4 head turn)
+      const L = clamp(p.look, -1, 1), aL = abs(L);
+      const tx = (400 + 10 * L).toFixed(1);
+      el.tie.setAttribute('transform', kind === 'lily' ? `translate(${tx},348) rotate(${(p.tie * .4).toFixed(2)})` : `translate(${tx},346) rotate(${p.tie.toFixed(2)})`);
+      if (el.hair) el.hair.setAttribute('transform', `translate(${(kind === 'lily' ? 16 : -6) * L},0)`);
       el.head.setAttribute('transform', `translate(0,${p.headY.toFixed(2)}) rotate(${p.headR.toFixed(2)} 400 342)`);
-      el.face.setAttribute('transform', `translate(${p.faceX.toFixed(2)},${p.faceY.toFixed(2)})`);
-      const bl = (now % 3.6) < .13 ? .12 : 1; eye(el.eyeL, 368, p, bl); eye(el.eyeR, 432, p, bl);
-      const w = 36 * p.mouthW, y = 282, s = p.smile, o = max(p.mouthOpen, p.talk);
-      if (o < .08) { el.mouth.setAttribute('d', `M${400 - w},${y} Q400,${(y + 38 * s).toFixed(1)} ${400 + w},${y}`); el.mouth.setAttribute('fill', 'none'); }
-      else { el.mouth.setAttribute('d', `M${400 - w},${y} Q400,${(y + 6 * s - 10 * o * (1 - abs(s))).toFixed(1)} ${400 + w},${y} Q400,${(y + 36 * s + 44 * o).toFixed(1)} ${400 - w},${y} Z`); el.mouth.setAttribute('fill', '#fff'); }
-      el.blushL.setAttribute('opacity', p.blush.toFixed(2)); el.blushR.setAttribute('opacity', p.blush.toFixed(2));
+      el.face.setAttribute('transform', `translate(${(p.faceX + 30 * L).toFixed(2)},${p.faceY.toFixed(2)})`);
+      const bl = (now % 3.6) < .13 ? .12 : 1;
+      eye(el.eyeL, 368 + 7 * aL, p, bl, L > 0 ? 1 - .3 * L : 1); eye(el.eyeR, 432 - 7 * aL, p, bl, L < 0 ? 1 + .3 * L : 1);
+      const M = 400 + 6 * L, w = 36 * p.mouthW * (1 - .15 * aL), y = 282, s = p.smile, o = max(p.mouthOpen, p.talk);
+      const a = (M - w).toFixed(1), b = (M + w).toFixed(1), m = M.toFixed(1);
+      if (o < .08) { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + 38 * s).toFixed(1)} ${b},${y}`); el.mouth.setAttribute('fill', 'none'); }
+      else { el.mouth.setAttribute('d', `M${a},${y} Q${m},${(y + 6 * s - 10 * o * (1 - abs(s))).toFixed(1)} ${b},${y} Q${m},${(y + 36 * s + 44 * o).toFixed(1)} ${a},${y} Z`); el.mouth.setAttribute('fill', '#fff'); }
+      el.blushL.setAttribute('opacity', (p.blush * (L > 0 ? 1 - .7 * L : 1)).toFixed(2)); el.blushR.setAttribute('opacity', (p.blush * (L < 0 ? 1 + .7 * L : 1)).toFixed(2));
       const tq = (now * .7) % 1; el.tear.setAttribute('transform', `translate(${(352 + p.pupX).toFixed(1)},${(262 + tq * 44).toFixed(1)}) scale(${(.6 + tq * .5).toFixed(2)})`); el.tear.setAttribute('opacity', (p.tear * (1 - tq * tq)).toFixed(2));
       const sq = (now * .9) % 1; el.sweat.setAttribute('transform', `translate(318,${(182 + sq * 34).toFixed(1)}) scale(${(.8 + sq * .3).toFixed(2)})`); el.sweat.setAttribute('opacity', (p.sweat * (1 - sq * sq)).toFixed(2));
       if (prop) {
