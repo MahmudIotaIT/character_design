@@ -51,17 +51,23 @@ async function laughScene(tl, dir, laughOpt, fps) {
   return mp4;
 }
 
-export async function addEnding({ tl, dir, storyMp4, outMp4, outro, laugh, fps }) {
+export async function addEnding({ tl, dir, storyMp4, outMp4, outro, outroTrim, laugh, fps }) {
   const parts = [{ file: storyMp4, kind: 'story' }];
   if (outro) {
-    try { await fs.access(outro); parts.push({ file: outro, kind: 'outro', ...(await probe(outro)) }); }
+    try {
+      await fs.access(outro);
+      const p = { file: outro, kind: 'outro', ...(await probe(outro)) };
+      // "Outro Trim: 0.4-3.6" keeps only the best few seconds of the clip
+      if (outroTrim) { p.ss = Math.max(0, outroTrim[0]); p.dur = Math.max(.2, Math.min(p.dur, outroTrim[1]) - p.ss); }
+      parts.push(p);
+    }
     catch { console.log(`⚠️  Outro clip not found: ${outro} (skipping it)`); }
   }
   if (laugh) parts.push({ file: await laughScene(tl, dir, laugh, fps), kind: 'laugh' });
   if (parts.length === 1) { await fs.rename(storyMp4, outMp4); return; }
 
   const args = ['-v', 'error', '-y'];
-  parts.forEach(p => args.push('-i', p.file));
+  parts.forEach(p => { if (p.ss !== undefined) args.push('-ss', String(p.ss), '-t', String(p.dur)); args.push('-i', p.file); });
   const silent = {};
   parts.forEach((p, i) => { if (p.kind === 'outro' && !p.audio) { silent[i] = parts.length + Object.keys(silent).length; args.push('-f', 'lavfi', '-t', String(p.dur), '-i', 'anullsrc=r=48000:cl=stereo'); } });
   const f = [];

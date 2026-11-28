@@ -1,7 +1,8 @@
 // Turns parsed beats (+ voice clip durations) into a timeline the stage can draw.
 import { mentions } from './parse.mjs';
 
-const W = 1080, H = 1920, GROUND = 1560, SCALE = 1.45;
+// Characters are drawn big (zoomed in) so faces read on a phone.
+const W = 1080, H = 1920, GROUND = 1700, SCALE = 1.9;
 const FREEZE_FACE = { eyeOpen: 1.35, smile: 0, mouthW: .35, mouthOpen: 0, sweat: 1, happy: 0, closed: 0, hearts: 0, blush: .2 };
 const KEEP = new Set(['kneel', 'propose', 'offer', 'sit', 'sleep', 'sneak', 'nervous', 'clutch', 'fold', 'hips', 'angry', 'sad', 'shy', 'eyeroll']);
 
@@ -50,20 +51,23 @@ export function plan(script, clips, opts = {}) {
     .filter(id => id === 'plonk' || id === 'lily');
   if (!ids.length) ids.push('plonk');
   ids.sort((a, b) => (a === 'plonk' ? -1 : 1) - (b === 'plonk' ? -1 : 1));
-  const MARK = ids.length === 1 ? { [ids[0]]: 540 } : { plonk: 330, lily: 750 };
+  const MARK = ids.length === 1 ? { [ids[0]]: 540 } : { plonk: 295, lily: 775 };
   const SIDE = id => (MARK[id] < 540 ? -1 : MARK[id] > 540 ? 1 : -1);
-  const OFF = id => (SIDE(id) < 0 ? -300 : W + 300);
+  const OFF = id => (SIDE(id) < 0 ? -430 : W + 430);
+  // Fast start (default): whoever is in the opening scene is already standing there, so the first line comes at once.
+  // "Walk In: on" brings back the walk-in. Someone who enters after the first line still walks in.
+  const fast = !/^(on|yes|true|1)$/i.test(script.options['walk in'] || '');
 
   // Pre-scan: who enters (starts off screen) and who holds a prop at the start
-  const firstKind = {}, propAt0 = {};
-  let lastSubj = ids[0];
+  const firstKind = {}, propAt0 = {}, enterLate = {};
+  let lastSubj = ids[0], seenLine = false;
   for (const b of script.beats) {
-    if (b.type === 'line') { lastSubj = b.speaker; continue; }
+    if (b.type === 'line') { lastSubj = b.speaker; seenLine = true; continue; }
     if (b.type !== 'dir') continue;
     for (const sen of splitSentences(b.text)) {
       const who = mentions(sen, script.cast)[0] || lastSubj;
       const subs = who === 'both' ? ids : [who];
-      for (const c of splitClauses(sen)) for (const r of RULES) if (r.re.test(c.toLowerCase())) { subs.forEach(id => { if (!firstKind[id]) firstKind[id] = r.kind; }); break; }
+      for (const c of splitClauses(sen)) for (const r of RULES) if (r.re.test(c.toLowerCase())) { subs.forEach(id => { if (!firstKind[id]) { firstKind[id] = r.kind; enterLate[id] = seenLine; } }); break; }
       for (const p in PROP_WORDS) if (PROP_WORDS[p].test(sen.toLowerCase()) && !Object.values(propAt0).includes(p)) subs.forEach(id => { if (!propAt0[id] && ids.includes(id)) propAt0[id] = p; });
       if (who !== 'both') lastSubj = who;
     }
@@ -71,14 +75,14 @@ export function plan(script, clips, opts = {}) {
 
   const C = {};
   ids.forEach(id => {
-    const startOff = firstKind[id] === 'enter';
+    const startOff = firstKind[id] === 'enter' && (!fast || enterLate[id]);
     const x = startOff ? OFF(id) : MARK[id];
     C[id] = { id, kind: id, x, on: !startOff, state: { action: 'idle' }, segs: [{ t0: 0, action: 'idle', x0: x }], props: propAt0[id] ? [{ t: 0, prop: propAt0[id] }] : [], prop: propAt0[id] || null };
   });
   const lastSeg = c => c.segs[c.segs.length - 1];
   const push = (c, t0, s) => {
     const prev = lastSeg(c);
-    if (prev.t0 >= t0 - 1e-6 && c.segs.length > 1) c.segs.pop();
+    if (prev.t0 >= t0 - 1e-6 && (c.segs.length > 1 || t0 <= 1e-6)) c.segs.pop();
     c.segs.push(Object.assign({ t0: +t0.toFixed(3), x0: c.x }, s));
   };
   const setState = (c, t0, st, extra = {}) => { c.state = st; push(c, t0, Object.assign({}, st, extra)); };
@@ -86,7 +90,7 @@ export function plan(script, clips, opts = {}) {
   const toward = (c, action) => { const p = partner(c); return p && p.x < c.x ? action + '.m' : action; };
 
   const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), view: (script.options.view || 'side').toLowerCase(), lines: [], bubbles: [], sfx: [] };
-  let T = .5, started = false, lastSpeaker = ids[0];
+  let T = fast ? 0 : .5, started = false, lastSpeaker = ids[0], spoke = false;
 
   function move(c, x1, action, speed, t) {
     const dist = Math.abs(x1 - c.x), dur = Math.max(.5, dist / speed);
@@ -126,9 +130,10 @@ export function plan(script, clips, opts = {}) {
           let d = 0;
           if (r.kind === 'enter') {
             const target = c.on ? c.x + (partner(c) ? Math.sign(partner(c).x - c.x) * 90 : 0) : MARK[id];
-            d = move(c, target, 'walk', 300, t); c.on = true;
+            if (!(fast && c.on && !spoke)) d = move(c, target, 'walk', 300, t);
+            c.on = true;
             const st = c.state.upper ? { action: c.state.upper } : { action: 'idle' };
-            setState(c, t + d, st, { blend: .3 });
+            setState(c, t + d, st, { blend: d ? .3 : .01 });   // fast start: already in that pose on frame 1
           } else if (r.kind === 'exit') {
             d = move(c, OFF(id), r.action, r.speed, t); c.on = false;
             if (r.sfx) out.sfx.push({ t: +t.toFixed(3), type: r.sfx });
@@ -165,9 +170,10 @@ export function plan(script, clips, opts = {}) {
 
   let subj = ids[0];
   for (const b of script.beats) {
-    if (b.type === 'scene') { if (started) T += .3; continue; }
+    if (b.type === 'scene') { if (started && spoke) T += .3; continue; }
     started = true;
-    if (b.type === 'dir') { subj = applyDirection(b.text, subj); T += .15; continue; }
+    if (b.type === 'dir') { subj = applyDirection(b.text, subj); if (spoke || !fast) T += .15; continue; }
+    spoke = true;
     // dialogue
     const c = C[b.speaker];
     const clip = clips[b.clipIndex];
@@ -204,7 +210,8 @@ export function plan(script, clips, opts = {}) {
   out.endSub = script.options.subtitle || '';
   if (!noCard) out.sfx.push({ t: out.endAt, type: 'ding' });
   out.duration = +(T + (noCard ? .2 : 2.2)).toFixed(3);
-  out.music = !/^(off|no|false|0)$/i.test(script.options.music || 'on');
+  out.music = /^(on|yes|true|1)$/i.test(script.options.music || 'off');   // no music bed unless asked for
+  if (script.options.hook) out.hook = { text: script.options.hook, t0: 0, t1: 2.6 };
   out.chars = ids.map(id => ({ id, kind: C[id].kind, segs: C[id].segs, props: C[id].props }));
   return out;
 }

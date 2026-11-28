@@ -3,7 +3,10 @@
 //   Title: The Rose Proposal
 //   Cast: Rahim = boy, Mina = girl        (optional; Boy/Girl/Plonk/Lily work without it)
 //   Background: park | room | plain       (optional)
-//   Music: on | off                       (optional)
+//   Music: on | off                       (optional, default off)
+//   Hook: She asked his INCOME 💀         (optional: big text for the first seconds)
+//   Walk In: on                           (optional: start off screen and walk in)
+//   Outro Trim: 0.4-3.6                   (optional: only that part of the outro clip, in seconds)
 //   Scene 1
 //   Boy nervously approaches the girl.    <- a direction (any line that is not dialogue)
 //   Boy: "Hey, Lily..."                   <- dialogue
@@ -15,7 +18,7 @@ export const ALIASES = {
   lily: ['lily', 'girl', 'woman', 'lady', 'girlfriend', 'wife', 'she', 'her', 'মেয়ে', 'মেয়েটা', 'মেয়েটি', 'মেয়ে']
 };
 export const PRONOUNS = new Set(['he', 'him', 'his', 'she', 'her']);
-const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view', 'outro', 'laugh'];
+const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view', 'outro', 'laugh', 'hook', 'walk'];
 const IGNORE_KEYS = ['duration', 'genre', 'format', 'length', 'note', 'notes'];
 
 const stripQuotes = s => s.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
@@ -52,7 +55,7 @@ export function parseScript(text) {
     if ((m = h.match(/^([a-z]+)(?:\s+([\p{L}]+))?\s*:\s*(.+)$/iu)) && OPTION_KEYS.includes(m[1].toLowerCase())) {
       const k = m[1].toLowerCase();
       if (k === 'voice' && m[2]) out.options['voice:' + m[2].toLowerCase()] = m[3].trim();
-      else out.options[k] = m[3].trim();
+      else out.options[m[2] ? `${k} ${m[2].toLowerCase()}` : k] = m[3].trim();
       continue;
     }
     if ((m = h.match(/^([a-z]+)\s*:/i)) && IGNORE_KEYS.includes(m[1].toLowerCase())) continue;

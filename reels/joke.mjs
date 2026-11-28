@@ -67,6 +67,7 @@ function makeScript(joke, episode) {
       `😂 Title: ${title}`,
       `# Joke #${joke.id} (${joke.category}) from JokeAPI, https://v2.jokeapi.dev`,
       `Background: ${pick(['park', 'park', 'room'])}`,
+      `Hook: ${pick([`Worst joke EVER 😭`, `Wait for ${listenerName}'s face 💀`, `${tellerName} thinks this is funny 😭`, `Rate this joke 1-10 👇`])}`,
       outro ? `Outro: ${outro}` : 'End: none',
       '',
       'Scene 1',

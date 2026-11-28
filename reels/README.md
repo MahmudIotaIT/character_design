@@ -29,7 +29,7 @@ npm run joke -- --category Programming    # Misc, Pun, Programming, Spooky, Chri
 npm run joke -- --outro ../../meems/Womenmemetemplate.mp4   # end on a meme clip
 ```
 
-Jokes come from [JokeAPI](https://v2.jokeapi.dev) (free, safe mode, no NSFW/religious/political/racist/sexist ones). One of the two tells the joke, the other one reacts (eye-roll, folded arms, sigh) and walks off. Titles are numbered as a series ("Plonk's Bad Joke #1", "#2"...). Used joke ids are saved in `reels/jokes-used.json`, so the same joke never comes twice. Read the script and change any line before rendering.
+Each joke script gets a random `Hook:` line. Jokes come from [JokeAPI](https://v2.jokeapi.dev) (free, safe mode, no NSFW/religious/political/racist/sexist ones). One of the two tells the joke, the other one reacts (eye-roll, folded arms, sigh) and walks off. Titles are numbered as a series ("Plonk's Bad Joke #1", "#2"...). Used joke ids are saved in `reels/jokes-used.json`, so the same joke never comes twice. Read the script and change any line before rendering.
 
 ## Writing a script
 
@@ -60,12 +60,15 @@ THE END.
 |---|---|
 | `Background:` | `park` (default), `room`, `plain` |
 | `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
-| `Music:` | `on` (default), `off` |
+| `Hook:` | Big text at the top for the first 2.6 s, e.g. `Hook: She asked his INCOME 💀`. Stops people swiping away |
+| `Music:` | `off` (default), `on` for the light ukulele bed |
+| `Walk In:` | `on`: whoever starts the story walks in from the side. Default: they are already standing there, so the first line starts on frame 1 |
 | `Speed:` | Speaking speed, words per minute (default 185) |
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
 | `Voices:` | `mac` to use the built-in Mac voices instead |
 | `End:` | Text for the end card (default "THE END") |
 | `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ../../meems/Womenmemetemplate.mp4` (paths are relative to the script). Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
+| `Outro Trim:` | Keep only part of the outro clip, in seconds, e.g. `Outro Trim: 0.4-3.6` |
 | `Laugh:` | `on`: after everything, Plonk laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card. Or give a sound file to use as the laugh |
 | `End: none` | No end card |
 | `Subtitle:` | Small line under the end card, e.g. `Follow for part 2!` |

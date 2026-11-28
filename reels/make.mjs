@@ -61,6 +61,8 @@ if (timelineFile) {
   console.log(`   Voices: ${[...used].join(', ')}`);
   tl = plan(script, clips, { fps });
   tl.outro = resolveMedia(script.options.outro, scriptFile) || undefined;
+  const trim = (script.options['outro trim'] || '').match(/([\d.]+)\s*[-–to]+\s*([\d.]+)/);
+  if (tl.outro && trim) tl.outroTrim = [+trim[1], +trim[2]];
   tl.laugh = script.options.laugh && !/^(off|no|false|0)$/i.test(script.options.laugh) ? (/^(on|yes|true|1)$/i.test(script.options.laugh) ? 'on' : resolveMedia(script.options.laugh, scriptFile)) : undefined;
   await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
 }
@@ -97,7 +99,7 @@ if (!noVideo) {
   const storyMp4 = ending ? path.join(dir, 'story.mp4') : mp4;
   await renderVideo(tl, wav, storyMp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
   process.stdout.write('\n');
-  if (ending) { console.log(`🎞  Adding ending:${tl.outro ? ' outro clip' : ''}${tl.laugh ? ' + loud laugh' : ''}`); await addEnding({ tl, dir, storyMp4, outMp4: mp4, outro: tl.outro, laugh: tl.laugh, fps: tl.fps }); }
+  if (ending) { console.log(`🎞  Adding ending:${tl.outro ? ' outro clip' : ''}${tl.laugh ? ' + loud laugh' : ''}`); await addEnding({ tl, dir, storyMp4, outMp4: mp4, outro: tl.outro, outroTrim: tl.outroTrim, laugh: tl.laugh, fps: tl.fps }); }
   const { size } = await fs.stat(mp4);
   console.log(`✅ ${mp4}  (${(size / 1e6).toFixed(1)} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s to render)`);
 }

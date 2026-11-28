@@ -27,6 +27,8 @@ Two doodle stick characters and a **script-to-reel maker**:
 | Ending | When one runs off and the other is already upset, the one left **gets angry** (hands on hips, steam, 💢), looking where they went |
 | Names | The boy was renamed from Tiko to **Plonk** (2026-11-28). Internal id is `plonk`; `tiko` still works as an alias in scripts |
 | End card | The user wanted **"THE END" removed**. The reel now ends: story → **outro clip** `meems/Womenmemetemplate.mp4` (TF2 "Women... hahaha" meme, 8 s, no watermark; source https://indianmemetemplates.com/women-hahaha-meme-template/, direct file `https://indianmemetemplates.com/wp-content/uploads/Womenmemetemplate.mp4`, see README "Meme clips"). The user asked to **remove all laughs** (2026-11-28): no closing Plonk laugh scene and no mixkit laugh sound. `Laugh:` still exists as an option but is not used. The clip is Valve content: Valve's video policy allows game content in videos (monetisation too), but a Content ID claim is still possible |
+| Retention (2026-11-28) | First Rose Proposal upload: 33 views, 29% stayed / 71% swiped away, 0 likes. So reels now: **hook text** (`Hook:`, first 2.6 s, replaces the title badge meanwhile), **fast start** (no walk-in; first line on frame 1; `Walk In: on` restores it), **zoomed characters** (`SCALE` 1.9, `GROUND` 1700, marks 295/775 in `lib/plan.mjs`), **short outro** (`Outro Trim: 0.4-3.6` = "Women..." + laugh only) |
+| Music | The user thinks the background music bed doesn't work: **music is off by default** (`Music: on` brings it back). Pop/whoosh sound effects stay |
 | Output | 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo, loudness-normalised (−13 LUFS), `+faststart`. One file works for both platforms |
 
 ## Open task
@@ -60,7 +62,7 @@ make.mjs ties it together → output/<slug>/  <slug>.mp4, thumbnail.jpg, caption
 - `reels/engine/rig.js` is the character engine used by reels (front view + side view, `look` head turn, props like the rose, FX: hearts, stars, notes, Zzz, !, ?, tear, sweat, steam, anger mark). `rigs/2d/*.html` are the original standalone showcase pages and are **not** used by the reels maker.
 - Actions: the original 18 (idle, hips, wave, talk, walk, run, jump, dance, sit, sleep, stretch, cheer, love, sad, surprised, think, yes, no) plus kneel, propose, offer, freeze, fold, eyeroll, angry, nervous, sneak, clutch, laugh, sigh, shout, shy. `name.m` = mirrored; `walk+sneak` = legs from the first, arms/face from the second.
 - Direction words → actions are the `RULES` table in `lib/plan.mjs`. Script syntax and the full word list: `reels/README.md`.
-- Script header options: `Title`, `Cast`, `Background` (park/room/plain), `Music`, `Speed`, `Voice Boy/Girl`, `Voices: mac`, `View`, `Outro`, `Laugh`, `End`, `Subtitle`. Lines starting with `#` are comments.
+- Script header options: `Title`, `Cast`, `Background` (park/room/plain), `Hook`, `Walk In`, `Outro Trim`, `Music` (default off), `Speed`, `Voice Boy/Girl`, `Voices: mac`, `View`, `Outro`, `Laugh`, `End`, `Subtitle`. Lines starting with `#` are comments.
 
 ## Checking work
 

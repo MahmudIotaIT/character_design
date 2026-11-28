@@ -39,7 +39,7 @@
     }
   };
 
-  let TL, chars = [], bubbles = [], titleEl, endEl;
+  let TL, chars = [], bubbles = [], titleEl, endEl, hookEl;
 
   window.loadTimeline = function (tl) {
     TL = tl;
@@ -70,6 +70,8 @@
     });
     titleEl = null;
     if (tl.title) { titleEl = document.createElement('div'); titleEl.className = 'title'; titleEl.textContent = tl.title; ui.appendChild(titleEl); }
+    hookEl = null;
+    if (tl.hook) { hookEl = document.createElement('div'); hookEl.className = 'hook'; hookEl.textContent = tl.hook.text; ui.appendChild(hookEl); }
     endEl = document.createElement('div'); endEl.className = 'endcard';
     endEl.innerHTML = `<div class="big"></div><div class="sub"></div>`;
     endEl.querySelector('.big').textContent = tl.endText || 'THE END';
@@ -163,6 +165,18 @@
       b.el.style.opacity = out.toFixed(2);
       b.el.style.transform = `translate(${(left + shake).toFixed(1)}px,${(ay - h - 44).toFixed(1)}px) scale(${sc.toFixed(3)})`;
     });
+
+    // hook: big text for the first seconds (the title badge waits until it is gone)
+    const hookOn = hookEl && t >= TL.hook.t0 && t < TL.hook.t1;
+    if (hookEl) {
+      hookEl.style.display = hookOn ? 'block' : 'none';
+      if (hookOn) {
+        const k = clamp((t - TL.hook.t0) / .3, 0, 1), out = clamp((TL.hook.t1 - t) / .2, 0, 1);
+        hookEl.style.opacity = out.toFixed(2);
+        hookEl.style.transform = `translateX(-50%) rotate(${(-2 + Math.sin(t * 9) * 1.2).toFixed(2)}deg) scale(${(k < 1 ? .75 + .25 * backOut(k) : 1 + .03 * Math.sin(t * 12)).toFixed(3)})`;
+      }
+    }
+    if (titleEl) titleEl.style.display = hookOn ? 'none' : 'block';
 
     if (endEl) {
       const on = TL.endAt !== undefined && t >= TL.endAt;
