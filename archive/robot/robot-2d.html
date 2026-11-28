@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Character Action Rig</title>
+<style>
+:root{--ink:#23406e;--blue:#7db2e3;--bg:#f3f3ee;--card:#ffffff;--line:#d9dde6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{background:var(--bg);border:2px solid var(--line);border-radius:28px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.now{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:800;letter-spacing:.14em;font-size:15px;text-transform:uppercase;opacity:.75}
+h1{font-size:26px;line-height:1.15;margin:6px 0 6px}
+p.lead{margin:0 0 18px;font-size:15px;line-height:1.5;opacity:.8}
+.cycle{width:100%;border:0;border-radius:18px;background:var(--ink);color:#fff;font:inherit;font-weight:800;font-size:17px;padding:15px 18px;cursor:pointer;margin-bottom:16px}
+.cycle.on{background:#e8702a}
+.grp{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin:14px 0 8px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btns button{border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:11px 6px;border-radius:14px;cursor:pointer}
+.btns button.on{background:var(--blue);border-color:var(--ink)}
+button:focus-visible{outline:3px solid #e8702a;outline-offset:2px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}}
+body.render{width:1080px;height:1080px;overflow:hidden}
+body.render .wrap{display:block;padding:0;max-width:none}
+body.render .panel{display:none}
+body.render .stage{border:0;border-radius:0;width:1080px;height:1080px}
+body.render .now{bottom:44px;font-size:40px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="stage">
+<svg id="svg" viewBox="0 0 800 800" role="img" aria-label="Animated blue robot character">
+<defs>
+<clipPath id="bodyClip"><ellipse cx="400" cy="472" rx="118" ry="108"/></clipPath>
+<clipPath id="headClip"><ellipse cx="400" cy="278" rx="132" ry="120"/></clipPath>
+</defs>
+<ellipse id="shadow" cx="400" cy="668" rx="175" ry="20" fill="#cfd5df"/>
+<g id="rig" stroke="#23406e" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+<g id="legs">
+<g id="legL"><rect class="leg" x="-23" y="-6" width="46" height="86" rx="20" fill="#6fa6dc"/><g class="foot"><path d="M-40,20 C-40,-16 40,-16 40,20 C40,28 -40,28 -40,20 Z" fill="#f7f9fc"/></g></g>
+<g id="legR"><rect class="leg" x="-23" y="-6" width="46" height="86" rx="20" fill="#6fa6dc"/><g class="foot"><path d="M-40,20 C-40,-16 40,-16 40,20 C40,28 -40,28 -40,20 Z" fill="#f7f9fc"/></g></g>
+</g>
+<g id="body">
+<ellipse cx="400" cy="472" rx="118" ry="108" fill="#5f97d3" stroke="none"/>
+<ellipse cx="380" cy="452" rx="116" ry="104" fill="#7db2e3" stroke="none" clip-path="url(#bodyClip)"/>
+<ellipse cx="400" cy="472" rx="118" ry="108" fill="none"/>
+<path d="M312,440 Q316,410 336,392" fill="none" stroke="#e9f3fc" stroke-width="11"/>
+<rect x="338" y="432" width="124" height="80" rx="16" fill="#f7f9fc"/>
+<g id="gear" stroke="none"><path id="gearPath" fill="#6fa6dc"/></g>
+<circle id="glow" cx="400" cy="472" r="9" fill="#f7f9fc" stroke="none"/>
+</g>
+<g id="head">
+<g id="antL"><path d="M0,0 L-22,-44" stroke-width="17"/><path d="M0,0 L-22,-44" stroke="#7db2e3" stroke-width="7"/><circle cx="-24" cy="-50" r="16" fill="#7db2e3"/><circle cx="-29" cy="-55" r="4" fill="#e9f3fc" stroke="none"/></g>
+<g id="antR"><path d="M0,0 L22,-44" stroke-width="17"/><path d="M0,0 L22,-44" stroke="#7db2e3" stroke-width="7"/><circle cx="24" cy="-50" r="16" fill="#7db2e3"/><circle cx="19" cy="-55" r="4" fill="#e9f3fc" stroke="none"/></g>
+<circle cx="270" cy="288" r="27" fill="#6fa6dc"/><circle cx="530" cy="288" r="27" fill="#6fa6dc"/>
+<ellipse cx="400" cy="278" rx="132" ry="120" fill="#5f97d3" stroke="none"/>
+<ellipse cx="384" cy="262" rx="130" ry="116" fill="#7db2e3" stroke="none" clip-path="url(#headClip)"/>
+<ellipse cx="400" cy="278" rx="132" ry="120" fill="none"/>
+<path d="M318,196 Q340,176 372,170" fill="none" stroke="#e9f3fc" stroke-width="11"/>
+<g id="panel"><rect x="292" y="214" width="216" height="152" rx="72" fill="#f7f9fc"/></g>
+<g id="face" stroke-width="8">
+<ellipse id="blushL" cx="312" cy="326" rx="17" ry="10" fill="#ff9aa8" stroke="none"/>
+<ellipse id="blushR" cx="488" cy="326" rx="17" ry="10" fill="#ff9aa8" stroke="none"/>
+<g id="eyeL"><ellipse class="ball" cx="0" cy="0" rx="22" ry="22" fill="#23406e" stroke="none"/><circle class="hl" cx="-7" cy="-8" r="6.5" fill="#fff" stroke="none"/><path class="arcUp" d="M-20,7 Q0,-20 20,7" fill="none"/><path class="arcDn" d="M-18,0 Q0,14 18,0" fill="none"/></g>
+<g id="eyeR"><ellipse class="ball" cx="0" cy="0" rx="22" ry="22" fill="#23406e" stroke="none"/><circle class="hl" cx="-7" cy="-8" r="6.5" fill="#fff" stroke="none"/><path class="arcUp" d="M-20,7 Q0,-20 20,7" fill="none"/><path class="arcDn" d="M-18,0 Q0,14 18,0" fill="none"/></g>
+<path id="tear" d="M0,-12 C-9,2 -8,12 0,12 C8,12 9,2 0,-12 Z" fill="#8fd4ff" stroke-width="4"/>
+<path id="mouth" d="" fill="none"/>
+</g>
+</g>
+<g id="armL"><rect x="-20" y="-6" width="40" height="78" rx="20" fill="#6fa6dc"/><g class="fore"><rect x="-19" y="-6" width="38" height="64" rx="19" fill="#7db2e3"/><g class="hand"><ellipse class="thumb" cx="22" cy="78" rx="10" ry="15" fill="#f7f9fc"/><ellipse cx="0" cy="86" rx="26" ry="28" fill="#f7f9fc"/><rect x="-25" y="48" width="50" height="17" rx="8" fill="#f7f9fc"/></g></g><circle cx="0" cy="0" r="25" fill="#7db2e3"/></g>
+<g id="armR"><rect x="-20" y="-6" width="40" height="78" rx="20" fill="#6fa6dc"/><g class="fore"><rect x="-19" y="-6" width="38" height="64" rx="19" fill="#7db2e3"/><g class="hand"><ellipse class="thumb" cx="-22" cy="78" rx="10" ry="15" fill="#f7f9fc"/><ellipse cx="0" cy="86" rx="26" ry="28" fill="#f7f9fc"/><rect x="-25" y="48" width="50" height="17" rx="8" fill="#f7f9fc"/></g></g><circle cx="0" cy="0" r="25" fill="#7db2e3"/></g>
+</g>
+<g id="fx" stroke="#23406e" stroke-linejoin="round" stroke-linecap="round"></g>
+</svg>
+<div class="now" id="now">Idle</div>
+</div>
+<div class="panel">
+<h1>Robot character, fully rigged</h1>
+<p class="lead">Every joint moves: head, face, antennae, shoulders, elbows, hands, hips and feet. Tap an action, or play the whole day from wake-up to sleep.</p>
+<button class="cycle" id="cycle" type="button">▶ Play full cycle</button>
+<div id="groups"></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sin=Math.sin,abs=Math.abs,max=Math.max,min=Math.min,PI=Math.PI,TAU=Math.PI*2;
+const clamp=(v,a,b)=>min(b,max(a,v));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const DEF={x:0,y:0,rot:0,sx:1,sy:1,headR:0,headY:0,faceX:0,faceY:0,antL:0,antR:0,lSh:22,lEl:8,rSh:22,rEl:8,lHip:0,rHip:0,lLift:0,rLift:0,footS:1,legsFront:0,eyeOpen:1,happy:0,closed:0,pupX:0,pupY:0,smile:1,mouthOpen:0,mouthW:1,blush:0,zzz:0,bang:0,quest:0,notes:0,hearts:0,stars:0,tear:0,gearSpin:1,glow:0,shadow:1};
+const sitBase=t=>({y:80,lLift:.85,rLift:.85,lHip:30+4*sin(t*3),rHip:30-4*sin(t*3),footS:1.25,legsFront:1,lSh:28,lEl:18,rSh:28,rEl:18,shadow:1.12});
+const A={
+idle:t=>({sy:1+.012*sin(t*2.2),sx:1-.006*sin(t*2.2),headR:2.5*sin(t*.9),antL:4*sin(t*1.7),antR:4*sin(t*1.7+1),lSh:22+2*sin(t*2.2),rSh:22+2*sin(t*2.2)}),
+wave:t=>({lSh:128,lEl:38+26*sin(t*9),headR:-5+2*sin(t*2),rot:-2,mouthOpen:.45,blush:.6,antL:8*sin(t*9),antR:8*sin(t*9+.5),rSh:26,sy:1+.01*sin(t*4)}),
+walk:t=>{const p=t*TAU*1.7,s=sin(p);return{lLift:.5*max(0,s),rLift:.5*max(0,-s),y:-7*abs(s),rot:3*s,x:5*s,lSh:22-14*s,lEl:20+18*max(0,-s),rSh:22+14*s,rEl:20+18*max(0,s),headR:-2*s,antL:6*s,antR:6*s}},
+run:t=>{const p=t*TAU*3,s=sin(p);return{lLift:.8*max(0,s),rLift:.8*max(0,-s),y:-16*abs(s)-4,rot:4*s,x:8*s,lSh:35-25*s,lEl:85,rSh:35+25*s,rEl:85,mouthOpen:.5,headR:-3*s,antL:-12+6*sin(p*2),antR:12+6*sin(p*2),glow:1,gearSpin:5}},
+jump:t=>{const u=(t%1.3)/1.3;const c=u<.25?sin(u/.25*PI/2):u>.75?sin((1-u)/.25*PI/2)*.9:0;const air=u>=.25&&u<=.75;const h=air?sin((u-.25)/.5*PI):0;const up=min(1,h*2);return{y:-105*h,sy:1-.18*c+(air?.07*up:0),sx:1+.1*c-(air?.04*up:0),lSh:20-10*c+135*up,rSh:20-10*c+135*up,lEl:8+10*c,rEl:8+10*c,lLift:.3*up,rLift:.3*up,happy:air?1:0,mouthOpen:.2+.5*up,antL:-10*h,antR:10*h,blush:.5,stars:up}},
+dance:t=>{const p=t*TAU*1.1,s=sin(p);return{x:28*s,rot:7*s,y:-10*abs(sin(p*2)),lSh:90+50*s,lEl:40+30*sin(p*2),rSh:90-50*s,rEl:40+30*sin(p*2+PI),lHip:12*max(0,s),lLift:.35*max(0,s),rHip:12*max(0,-s),rLift:.35*max(0,-s),headR:-8*s,happy:1,mouthOpen:.5,notes:1,blush:.5,antL:12*sin(p*2),antR:-12*sin(p*2),gearSpin:4}},
+sit:t=>Object.assign(sitBase(t),{headR:3*sin(t*1.2),sy:1+.01*sin(t*2)}),
+sleep:t=>Object.assign(sitBase(t*.2),{headR:14+1.5*sin(t*1.3),headY:6,closed:1,smile:.4,zzz:1,sy:1+.022*sin(t*1.3),sx:1-.01*sin(t*1.3),antL:-38,antR:38,lSh:14,rSh:14,gearSpin:.15}),
+stretch:t=>{const k=ease(clamp(t/.6,0,1));return{lSh:22+140*k+4*sin(t*5),rSh:22+140*k-4*sin(t*5),lEl:8,rEl:8,sy:1+.06*k,sx:1-.03*k,closed:t<1.4?1:0,happy:t>=1.4?1:0,mouthOpen:t<1.4?.85*k:.3,mouthW:t<1.4?.6:1,smile:t<1.4?.2:1,headR:-6*k,antL:-38+48*k,antR:38-48*k}},
+talk:t=>({mouthOpen:.15+.75*abs(sin(t*11+sin(t*3)*2)),lSh:50+15*sin(t*3),lEl:80+20*sin(t*4),rSh:30,rEl:20+10*sin(t*3),headR:3*sin(t*2.5),faceY:2*sin(t*5),antL:4*sin(t*5),antR:4*sin(t*5+1)}),
+cheer:t=>{const hp=abs(sin(t*TAU*1.5/2));return{y:-48*hp,lSh:150+10*sin(t*12),rSh:150-10*sin(t*12),lEl:15,rEl:15,happy:1,mouthOpen:.8,blush:.8,lLift:.2*hp,rLift:.2*hp,stars:1,antL:10*sin(t*9),antR:-10*sin(t*9),sy:1+.04*hp,gearSpin:4}},
+love:t=>({lSh:15,lEl:-110,rSh:15,rEl:-110,happy:1,blush:1,hearts:1,headR:6*sin(t*2),rot:3*sin(t*2),sy:1+.02*sin(t*4),antL:8*sin(t*2),antR:8*sin(t*2)}),
+sad:t=>({headY:10,faceY:12,antL:-58,antR:58,lSh:8,rSh:8,lEl:0,rEl:0,smile:-1,eyeOpen:.7,pupY:5,tear:1,sy:.97,x:2*sin(t*1.5),gearSpin:.1}),
+surprised:t=>({y:-30*sin(min(1,t/.4)*PI),x:t<.6?1.5*sin(t*40):0,eyeOpen:1.35,mouthOpen:1,mouthW:.45,smile:0,lSh:75,rSh:75,lEl:30,rEl:30,antL:12,antR:-12,bang:1,rot:-3,sy:1.03}),
+think:t=>({rSh:5,rEl:-143,headR:7+1.5*sin(t*1.5),pupX:-7,pupY:-8,faceX:-4,faceY:-4,smile:.2,mouthW:.6,quest:1,lSh:20,lEl:14,antL:5*sin(t*2),antR:-6}),
+yes:t=>({faceY:12*sin(t*7),headY:2+5*sin(t*7),mouthOpen:.2,happy:.0,antL:6*sin(t*7),antR:-6*sin(t*7),blush:.4}),
+no:t=>({faceX:20*sin(t*6),smile:-.3,mouthW:.7,eyeOpen:.9,antL:10*sin(t*6),antR:10*sin(t*6),lSh:30,rSh:30})
+};
+const LABEL={idle:'Idle',wave:'Wave',walk:'Walk',run:'Run',jump:'Jump',dance:'Dance',sit:'Sit',sleep:'Sleep',stretch:'Wake up',talk:'Talk',cheer:'Cheer',love:'Love',sad:'Sad',surprised:'Surprised',think:'Think',yes:'Yes',no:'No'};
+const GROUPS=[['Everyday',['idle','wave','talk','sit','sleep','stretch']],['Movement',['walk','run','jump','dance','cheer']],['Feelings',['love','sad','surprised','think','yes','no']]];
+const CYCLE=[['sleep',3.5],['stretch',2.5],['idle',2],['wave',3],['talk',3.5],['walk',4],['run',3.5],['jump',3.9],['dance',4.5],['think',3],['yes',2],['no',2],['surprised',2.5],['cheer',3],['love',3],['sad',3],['sit',3],['sleep',3.6]];
+const CYCLE_T=[];{let a=0;CYCLE.forEach(c=>{CYCLE_T.push(a);a+=c[1]});CYCLE_T.push(a)}
+window.CYCLE_TOTAL=CYCLE_T[CYCLE_T.length-1];
+
+(function gear(){const n=8,ro=25,ri=18;let d='';for(let i=0;i<n;i++){const a=i/n*TAU,st=PI/n;[[a-st*.55,ri],[a-st*.3,ro],[a+st*.3,ro],[a+st*.55,ri]].forEach(([q,r],j)=>{d+=(i+j?'L':'M')+(Math.cos(q)*r).toFixed(1)+','+(Math.sin(q)*r).toFixed(1)})}d+='Z';$('gearPath').setAttribute('d',d)})();
+
+const fx=$('fx');
+const HEART='M0,10 C-22,-8 -12,-24 0,-12 C12,-24 22,-8 0,10 Z';
+const STAR='M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4 Z';
+const NOTE='M-8,12 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0 M8,12 L8,-18 L22,-12';
+const ZED='M-9,-9 H9 L-9,9 H9';
+function mk(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);fx.appendChild(e);return e}
+const P={z:[0,1,2].map(()=>mk('path',{d:ZED,fill:'none','stroke-width':6})),
+note:[0,1,2,3].map(i=>mk('path',{d:NOTE,fill:'none','stroke-width':6,stroke:i%2?'#e8702a':'#23406e'})),
+heart:[0,1,2,3,4].map(()=>mk('path',{d:HEART,fill:'#ff6b8a','stroke-width':5})),
+star:[0,1,2,3,4,5].map(()=>mk('path',{d:STAR,fill:'#ffd34d','stroke-width':4})),
+bang:mk('g',{}),quest:mk('text',{x:0,y:0,'font-size':110,'font-weight':900,'font-family':'system-ui,sans-serif',fill:'#23406e',stroke:'none','text-anchor':'middle'})};
+P.quest.textContent='?';
+P.bang.innerHTML='<path d="M-11,-70 L11,-70 L6,-8 L-6,-8 Z" fill="#ff5a4a" stroke-width="6"/><circle cx="0" cy="18" r="11" fill="#ff5a4a" stroke-width="6"/>';
+const STARPOS=[[190,170],[610,150],[150,330],[650,320],[240,90],[560,70]];
+const tr=(e,x,y,s=1,r=0,o=1)=>{e.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)})`);e.setAttribute('opacity',clamp(o,0,1).toFixed(3))};
+
+function poseOf(name,t){return Object.assign({},DEF,A[name](max(0,t)))}
+function mix(a,b,k){const o={};for(const key in DEF)o[key]=a[key]+(b[key]-a[key])*k;return o}
+
+const el={rig:$('rig'),legs:$('legs'),body:$('body'),legL:$('legL'),legR:$('legR'),head:$('head'),antL:$('antL'),antR:$('antR'),panel:$('panel'),face:$('face'),eyeL:$('eyeL'),eyeR:$('eyeR'),mouth:$('mouth'),armL:$('armL'),armR:$('armR'),gear:$('gear'),glow:$('glow'),shadow:$('shadow'),tear:$('tear'),blushL:$('blushL'),blushR:$('blushR')};
+let legsInFront=false;
+function leg(g,hx,dir,hip,lift,footS){const len=80*(1-.75*lift);g.setAttribute('transform',`translate(${hx},565) rotate(${(dir*hip).toFixed(2)})`);g.querySelector('.leg').setAttribute('height',(len+6).toFixed(1));g.querySelector('.foot').setAttribute('transform',`translate(0,${len.toFixed(1)}) scale(${footS.toFixed(3)})`)}
+function arm(g,sx,dir,sh,elb){g.setAttribute('transform',`translate(${sx},415) rotate(${(dir*sh).toFixed(2)})`);g.querySelector('.fore').setAttribute('transform',`translate(0,66) rotate(${(dir*elb).toFixed(2)})`);g.querySelector('.hand').setAttribute('transform',abs(sh+elb)>100?'scale(-1,1)':'')}
+function eye(g,cx,p,blink){const open=p.eyeOpen*blink;const closed=p.closed>.5,happy=!closed&&p.happy>.5;g.setAttribute('transform',`translate(${(cx+p.pupX).toFixed(1)},${(288+p.pupY).toFixed(1)})`);const ball=g.querySelector('.ball'),hl=g.querySelector('.hl');ball.style.display=hl.style.display=closed||happy?'none':'';g.querySelector('.arcUp').style.display=happy?'':'none';g.querySelector('.arcDn').style.display=closed?'':'none';ball.setAttribute('ry',max(2.5,22*open).toFixed(1));ball.setAttribute('rx',(22*min(1.15,max(1,open))).toFixed(1));hl.setAttribute('cy',(-8*min(1,open)).toFixed(1));hl.setAttribute('opacity',open<.45?0:1)}
+
+function draw(p,now){
+el.rig.setAttribute('transform',`translate(${p.x.toFixed(2)},${p.y.toFixed(2)}) translate(400,662) rotate(${p.rot.toFixed(2)}) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)}) translate(-400,-662)`);
+const front=p.legsFront>.5;if(front!==legsInFront){legsInFront=front;if(front)el.rig.insertBefore(el.legs,el.head);else el.rig.insertBefore(el.legs,el.body)}
+leg(el.legL,358,1,p.lHip,p.lLift,p.footS);leg(el.legR,442,-1,p.rHip,p.rLift,p.footS);
+arm(el.armL,296,1,p.lSh,p.lEl);arm(el.armR,504,-1,p.rSh,p.rEl);
+el.head.setAttribute('transform',`translate(0,${p.headY.toFixed(2)}) rotate(${p.headR.toFixed(2)} 400 392)`);
+el.antL.setAttribute('transform',`translate(352,176) rotate(${p.antL.toFixed(2)})`);el.antR.setAttribute('transform',`translate(448,176) rotate(${p.antR.toFixed(2)})`);
+el.panel.setAttribute('transform',`translate(${(p.faceX*.5).toFixed(2)},${(p.faceY*.5).toFixed(2)})`);
+el.face.setAttribute('transform',`translate(${p.faceX.toFixed(2)},${p.faceY.toFixed(2)})`);
+const bl=(now%3.6)<.13?.1:1;eye(el.eyeL,345,p,bl);eye(el.eyeR,455,p,bl);
+const w=26*p.mouthW,y=336,s=p.smile,o=p.mouthOpen;
+if(o<.08){el.mouth.setAttribute('d',`M${400-w},${y} Q400,${(y+26*s).toFixed(1)} ${400+w},${y}`);el.mouth.setAttribute('fill','none')}
+else{el.mouth.setAttribute('d',`M${400-w},${y} Q400,${(y+10*s-8*o*(1-abs(s))).toFixed(1)} ${400+w},${y} Q400,${(y+26*s+46*o).toFixed(1)} ${400-w},${y} Z`);el.mouth.setAttribute('fill','#23406e')}
+el.blushL.setAttribute('opacity',p.blush.toFixed(2));el.blushR.setAttribute('opacity',p.blush.toFixed(2));
+const tq=(now*.7)%1;el.tear.setAttribute('transform',`translate(${(318+p.pupX).toFixed(1)},${(318+tq*46).toFixed(1)}) scale(${(.6+tq*.5).toFixed(2)})`);el.tear.setAttribute('opacity',(p.tear*(1-tq*tq)).toFixed(2));
+el.gear.setAttribute('transform',`translate(400,472) rotate(${((now*40*p.gearSpin)%360).toFixed(1)})`);
+el.glow.setAttribute('r',(9+3*p.glow*abs(sin(now*8))).toFixed(1));
+const lift=clamp(-p.y/420,0,.7);el.shadow.setAttribute('cx',(400+p.x).toFixed(1));el.shadow.setAttribute('rx',(175*p.shadow*(1-lift)).toFixed(1));el.shadow.setAttribute('opacity',(1-lift*.6).toFixed(2));
+const ox=p.x,oy=p.y;
+P.z.forEach((e,i)=>{const q=(now*.45+i/3)%1;tr(e,560+q*70+ox,220-q*130+oy,.9+q*1.5,-10,p.zzz*sin(q*PI))});
+P.note.forEach((e,i)=>{const q=(now*.5+i/4)%1,side=i%2?1:-1;tr(e,400+side*(210+30*sin(q*TAU))+ox*.3,330-q*220,1.1+.3*sin(q*PI),side*12*sin(q*TAU),p.notes*sin(q*PI))});
+P.heart.forEach((e,i)=>{const q=(now*.4+i/5)%1,side=i%2?1:-1;tr(e,400+side*(150+40*i%90)+20*sin(q*TAU+i),360-q*260,.9+q*.9,side*10,p.hearts*sin(q*PI))});
+P.star.forEach((e,i)=>{const k=abs(sin(now*4+i*1.3));tr(e,STARPOS[i][0],STARPOS[i][1]+oy*.25,.6+k*.9,now*60+i*30,p.stars*(.3+.7*k))});
+tr(P.bang,590+ox,165+oy*.5,.6+.5*p.bang,8,p.bang);
+tr(P.quest,585+ox,190+6*sin(now*3),.5+.5*p.quest,10,p.quest);
+}
+
+const st={cur:'idle',curStart:0,prev:'idle',prevStart:0,cycling:false,cycleStart:0};
+function frame(now,cur,curStart,prev,prevStart){const k=ease(clamp((now-curStart)/.35,0,1));const a=poseOf(prev,now-prevStart),b=poseOf(cur,now-curStart);draw(k>=1?b:mix(a,b,k),now)}
+function cycleAt(t){t=((t%window.CYCLE_TOTAL)+window.CYCLE_TOTAL)%window.CYCLE_TOTAL;let i=0;while(i<CYCLE.length-1&&t>=CYCLE_T[i+1])i++;const pi=(i-1+CYCLE.length)%CYCLE.length;return{t,i,cur:CYCLE[i][0],curStart:CYCLE_T[i],prev:CYCLE[pi][0],prevStart:i===0?-CYCLE[pi][1]:CYCLE_T[pi]}}
+const nowEl=$('now');
+window.seek=t=>{const c=cycleAt(t);frame(c.t,c.cur,c.curStart,c.prev,c.prevStart);nowEl.textContent=LABEL[c.cur]};
+
+const btn={};
+function mark(){for(const k in btn)btn[k].classList.toggle('on',k===st.cur);nowEl.textContent=LABEL[st.cur];$('cycle').classList.toggle('on',st.cycling);$('cycle').textContent=st.cycling?'■ Stop full cycle':'▶ Play full cycle'}
+function setAction(name,now){if(name===st.cur)return;st.prev=st.cur;st.prevStart=st.curStart;st.cur=name;st.curStart=now;mark()}
+GROUPS.forEach(([title,list])=>{const h=document.createElement('div');h.className='grp';h.textContent=title;const g=document.createElement('div');g.className='btns';list.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=LABEL[n];b.addEventListener('click',()=>{st.cycling=false;setAction(n,performance.now()/1000);mark()});btn[n]=b;g.appendChild(b)});$('groups').append(h,g)});
+$('cycle').addEventListener('click',()=>{st.cycling=!st.cycling;st.cycleStart=performance.now()/1000;if(!st.cycling)setAction('idle',performance.now()/1000);mark()});
+function loop(){const now=performance.now()/1000;if(st.cycling){const c=cycleAt(now-st.cycleStart);if(c.cur!==st.cur){st.prev=st.cur;st.prevStart=st.curStart;st.cur=c.cur;st.curStart=now-(c.t-c.curStart);mark()}}frame(now,st.cur,st.curStart,st.prev,st.prevStart);requestAnimationFrame(loop)}
+if(window.RENDER){document.body.classList.add('render');window.seek(0)}else{mark();requestAnimationFrame(loop)}
+</script>
+</body>
+</html>
