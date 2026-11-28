@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const run = promisify(execFile);
 export const SR = 48000;
 
-export const DEFAULT_VOICES = { tiko: 'Aman', lily: 'Tara' };
+export const DEFAULT_VOICES = { plonk: 'Aman', lily: 'Tara' };
 const BANGLA = /[ঀ-৿]/;
 
 function decode(file) {
@@ -35,7 +35,7 @@ function speakable(text) {
 
 // Microsoft neural voices through edge-tts (free, no key, needs internet)
 const EDGE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.venv', 'bin', 'edge-tts');
-export const EDGE_VOICES = { tiko: 'en-US-BrianNeural', lily: 'en-US-AvaNeural' };
+export const EDGE_VOICES = { plonk: 'en-US-BrianNeural', lily: 'en-US-AvaNeural' };
 const isEdgeVoice = v => /Neural$/.test(v || '');
 let edgeWarned = false;
 
@@ -64,8 +64,8 @@ export async function makeVoice({ text, speaker, voices, rate, file, fps, shout 
     const mac = voice && !isEdgeVoice(voice) ? voice : (bangla ? 'Piya' : DEFAULT_VOICES[speaker] || 'Samantha');
     await run('say', ['-v', mac, '-r', String(rate), '-o', raw + '.aiff', '-f', txt]);
     await fs.rename(raw + '.aiff', raw);
-    // Only a female Bangla voice ships with macOS: pitch it down for Tiko.
-    if (bangla && speaker === 'tiko' && !voice) af = ['-af', `asetrate=${SR}*0.8,aresample=${SR},atempo=1.25`];
+    // Only a female Bangla voice ships with macOS: pitch it down for Plonk.
+    if (bangla && speaker === 'plonk' && !voice) af = ['-af', `asetrate=${SR}*0.8,aresample=${SR},atempo=1.25`];
     used = mac;
   }
   voice = used;

@@ -44,9 +44,9 @@ if (timelineFile) {
   await fs.mkdir(path.join(dir, 'voices'), { recursive: true });
   const lines = script.beats.filter(b => b.type === 'line');
   if (!lines.length) { console.error('No dialogue found. Write lines like:  Boy: "Hello!"'); process.exit(1); }
-  if (script.unknownNames.length) console.log(`Cast: ${Object.entries(script.cast).map(([n, id]) => `${n} → ${id === 'tiko' ? 'Tiko' : 'Lily'}`).join(', ')}  (add "Cast: Name = boy, Name = girl" to change)`);
+  if (script.unknownNames.length) console.log(`Cast: ${Object.entries(script.cast).map(([n, id]) => `${n} → ${id === 'plonk' ? 'Plonk' : 'Lily'}`).join(', ')}  (add "Cast: Name = boy, Name = girl" to change)`);
   const voices = {};
-  for (const k in script.options) if (k.startsWith('voice:')) { const who = k.slice(6); const id = script.cast[who] || (/girl|lily/.test(who) ? 'lily' : 'tiko'); voices[id] = script.options[k]; }
+  for (const k in script.options) if (k.startsWith('voice:')) { const who = k.slice(6); const id = script.cast[who] || (/girl|lily/.test(who) ? 'lily' : 'plonk'); voices[id] = script.options[k]; }
   const rate = +(script.options.speed || 185);
   console.log(`🎙  Recording ${lines.length} voice lines…`);
   const used = new Set();
@@ -88,7 +88,7 @@ const srt = tl.bubbles.map((b, i) => `${i + 1}\n${fmt(b.t0)} --> ${fmt(b.t1)}\n$
 await fs.writeFile(path.join(dir, 'captions.srt'), srt);
 const title = tl.title || slug;
 await fs.writeFile(path.join(dir, 'post.txt'),
-  `TITLE\n${title}\n\nDESCRIPTION\n${title} 😂 A Doodle Duo short starring Tiko & Lily.\n\nHASHTAGS\n#shorts #reels #comedy #funny #cartoon #animation #stickman #doodleduo\n`);
+  `TITLE\n${title}\n\nDESCRIPTION\n${title} 😂 A Doodle Duo short starring Plonk & Lily.\n\nHASHTAGS\n#shorts #reels #comedy #funny #cartoon #animation #stickman #doodleduo\n`);
 
 if (!noVideo) {
   const mp4 = path.join(dir, `${slug}.mp4`);

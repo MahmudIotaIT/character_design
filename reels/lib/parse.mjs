@@ -1,7 +1,7 @@
 // Turns a plain-text script into beats: dialogue lines, stage directions and scene breaks.
 //
 //   Title: The Rose Proposal
-//   Cast: Rahim = boy, Mina = girl        (optional; Boy/Girl/Tiko/Lily work without it)
+//   Cast: Rahim = boy, Mina = girl        (optional; Boy/Girl/Plonk/Lily work without it)
 //   Background: park | room | plain       (optional)
 //   Music: on | off                       (optional)
 //   Scene 1
@@ -11,7 +11,7 @@
 //   THE END.
 
 export const ALIASES = {
-  tiko: ['tiko', 'boy', 'man', 'guy', 'boyfriend', 'husband', 'he', 'him', 'his', 'ছেলে', 'ছেলেটা', 'ছেলেটি'],
+  plonk: ['plonk', 'tiko', 'boy', 'man', 'guy', 'boyfriend', 'husband', 'he', 'him', 'his', 'ছেলে', 'ছেলেটা', 'ছেলেটি'],
   lily: ['lily', 'girl', 'woman', 'lady', 'girlfriend', 'wife', 'she', 'her', 'মেয়ে', 'মেয়েটা', 'মেয়েটি', 'মেয়ে']
 };
 export const PRONOUNS = new Set(['he', 'him', 'his', 'she', 'her']);
@@ -30,7 +30,7 @@ export function parseScript(text) {
     for (const id in ALIASES) if (ALIASES[id].includes(n)) return id;
     if (!unknown.includes(n)) unknown.push(n);
     const taken = new Set(Object.values(out.cast));
-    const id = !taken.has('tiko') ? 'tiko' : 'lily';
+    const id = !taken.has('plonk') ? 'plonk' : 'lily';
     out.cast[n] = id;
     return id;
   };
@@ -44,8 +44,8 @@ export function parseScript(text) {
     if ((m = h.match(/^title\s*:\s*(.+)$/i))) { out.title = (pre.trim() ? pre.trim() + ' ' : '') + m[1].trim(); continue; }
     if ((m = h.match(/^cast\s*:\s*(.+)$/i))) {
       for (const part of m[1].split(/[,;]/)) {
-        const mm = part.match(/^\s*(.+?)\s*(?:=|\(|-|:)\s*(boy|girl|tiko|lily)\)?\s*$/i);
-        if (mm) out.cast[mm[1].toLowerCase()] = /girl|lily/i.test(mm[2]) ? 'lily' : 'tiko';
+        const mm = part.match(/^\s*(.+?)\s*(?:=|\(|-|:)\s*(boy|girl|plonk|tiko|lily)\)?\s*$/i);
+        if (mm) out.cast[mm[1].toLowerCase()] = /girl|lily/i.test(mm[2]) ? 'lily' : 'plonk';
       }
       continue;
     }

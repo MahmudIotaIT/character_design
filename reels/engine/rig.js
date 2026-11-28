@@ -1,4 +1,4 @@
-/* Doodle Duo character rig: builds Tiko or Lily as an SVG group and poses them.
+/* Doodle Duo character rig: builds Plonk or Lily as an SVG group and poses them.
    Same drawing and pose system as rigs/2d/*.html, made reusable so several
    characters can share one stage. Exposes window.Rig. */
 (function () {
@@ -91,28 +91,28 @@
   const PROPS = { rose: ROSE };
 
   function template(kind, id) {
-    const tiko = kind !== 'lily';
+    const plonk = kind !== 'lily';
     const clip = 'clip' + id;
-    const tie = tiko
+    const tie = plonk
       ? `<g class="tie" stroke-width="5"><g clip-path="url(#${clip})" stroke="none"><rect x="-20" y="-2" width="40" height="122" fill="#8cc4f5"/><g stroke="#2f6fd0" stroke-width="9" stroke-linecap="butt"><path d="M-24,22 L24,6"/><path d="M-24,50 L24,34"/><path d="M-24,78 L24,62"/><path d="M-24,106 L24,90"/></g><g stroke="#fff" stroke-width="4" stroke-linecap="butt"><path d="M-24,36 L24,20"/><path d="M-24,64 L24,48"/><path d="M-24,92 L24,76"/></g></g><path d="${TIE} M-7,14 L7,14"/></g>`
       : `<g class="tie" stroke-width="5"><g clip-path="url(#${clip})" stroke="none"><rect x="-32" y="-8" width="64" height="36" fill="#8cc4f5"/><g stroke="#2f6fd0" stroke-width="7" stroke-linecap="butt"><path d="M-34,6 L-4,-14"/><path d="M-34,26 L2,2"/><path d="M-2,22 L34,-2"/><path d="M8,34 L34,16"/></g></g><path d="${BOW}"/><circle cx="0" cy="10" r="7" fill="#8cc4f5"/></g>`;
-    const body = tiko
+    const body = plonk
       ? 'M370,338 Q400,326 430,338 Q440,420 438,482 Q436,506 400,506 Q364,506 362,482 Q360,420 370,338 Z'
       : 'M374,338 Q400,327 426,338 Q438,420 466,498 Q400,518 334,498 Q362,420 374,338 Z';
     // side view (profile facing right)
-    const bodyS = tiko
+    const bodyS = plonk
       ? 'M386,338 Q406,328 424,340 Q434,420 432,482 Q430,506 408,506 Q384,506 380,482 Q376,420 386,338 Z'
       : 'M386,338 Q406,328 424,340 Q444,420 474,498 Q412,514 350,498 Q376,420 386,338 Z';
-    const tieS = tiko
+    const tieS = plonk
       ? '<g class="sv" stroke-width="5"><path d="M421,344 L431,344 L444,440 L436,456 L427,443 Z" fill="#8cc4f5"/><path d="M425,370 L436,364 M427,394 L440,388 M429,418 L442,412" stroke="#2f6fd0" stroke-width="5"/></g>'
       : '<g class="sv" stroke-width="5"><path d="M424,352 L444,338 L446,366 Z" fill="#8cc4f5"/><path d="M432,350 L442,344" stroke="#2f6fd0" stroke-width="4"/><circle cx="424" cy="352" r="7" fill="#8cc4f5"/></g>';
-    const hairBack = tiko ? '<path class="hair" d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path class="fv" d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/><path class="sv" d="M322,200 C252,186 236,276 280,332 C282,298 296,268 318,252 Z" fill="#fff"/>';
-    const hairFront = tiko ? '' : `<g clip-path="url(#hc${id})"><path class="hair fv" d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/><path class="sv" d="M330,196 C362,170 410,158 448,168 C462,186 470,206 476,232 C484,214 488,200 490,224"/></g><circle class="fv" cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/><circle class="sv" cx="324" cy="204" r="9" fill="#8cc4f5" stroke-width="5"/>`;
-    const lash = d => tiko ? '' : `<path d="M${-8 * d},-9 L${-15 * d},-15 M${-3 * d},-13 L${-7 * d},-21" stroke-width="4"/>`;
+    const hairBack = plonk ? '<path class="hair" d="M392,162 C386,140 408,134 416,146 C420,154 412,160 406,156"/>' : '<path class="fv" d="M474,196 C548,178 566,270 524,330 C520,296 506,266 486,250 Z" fill="#fff"/><path class="sv" d="M322,200 C252,186 236,276 280,332 C282,298 296,268 318,252 Z" fill="#fff"/>';
+    const hairFront = plonk ? '' : `<g clip-path="url(#hc${id})"><path class="hair fv" d="M309,236 C352,222 398,196 424,162 C440,196 468,216 491,232"/><path class="sv" d="M330,196 C362,170 410,158 448,168 C462,186 470,206 476,232 C484,214 488,200 490,224"/></g><circle class="fv" cx="477" cy="200" r="9" fill="#8cc4f5" stroke-width="5"/><circle class="sv" cx="324" cy="204" r="9" fill="#8cc4f5" stroke-width="5"/>`;
+    const lash = d => plonk ? '' : `<path d="M${-8 * d},-9 L${-15 * d},-15 M${-3 * d},-13 L${-7 * d},-21" stroke-width="4"/>`;
     const eye = (c, d) => `<g class="${c}">${lash(d)}<ellipse class="ball" cx="0" cy="0" rx="7" ry="11" fill="#111" stroke="none"/><path class="arcUp" d="M-13,5 Q0,-14 13,5"/><path class="arcDn" d="M-12,0 Q0,10 12,0"/></g>`;
     const arm = c => `<g class="${c}"><path d="M0,0 L0,62"/><g class="fore"><path d="M0,0 L0,58"/></g></g>`;
     const leg = (c, f) => `<g class="${c}"><path d="M0,0 L0,78"/><g class="shin"><path d="M0,0 L0,78 L${f},78"/></g></g>`;
-    return `<defs><clipPath id="${clip}"><path d="${tiko ? TIE : BOW}"/></clipPath><clipPath id="hc${id}"><circle cx="400" cy="250" r="94"/></clipPath></defs>
+    return `<defs><clipPath id="${clip}"><path d="${plonk ? TIE : BOW}"/></clipPath><clipPath id="hc${id}"><circle cx="400" cy="250" r="94"/></clipPath></defs>
 <ellipse class="shadow" cx="400" cy="668" rx="110" ry="11" fill="#000" opacity=".09"/>
 <g class="rig" stroke="#111" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">
 <g class="propB"></g>

@@ -1,6 +1,6 @@
 # Rig Reference (2D)
 
-Both `rigs/2d/tiko.html` and `rigs/2d/lily.html` share the same engine. Only the SVG drawing differs (tie vs bow, hair, eyelashes, dress), plus the bow swaying at 40% of the tie's angle.
+Both `rigs/2d/plonk.html` and `rigs/2d/lily.html` share the same engine. Only the SVG drawing differs (tie vs bow, hair, eyelashes, dress), plus the bow swaying at 40% of the tie's angle.
 
 ## Hierarchy
 

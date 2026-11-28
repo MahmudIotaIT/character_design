@@ -3,7 +3,7 @@ Background: room
 
 Scene 1
 Lily walks in.
-Girl: "Tiko, you said you'd go to the gym today!"
+Girl: "Plonk, you said you'd go to the gym today!"
 Boy: "I did go!"
 Girl: "Really? How was it?"
 Boy: "Closed. So I came back and slept."

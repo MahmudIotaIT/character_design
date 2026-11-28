@@ -1,7 +1,7 @@
 # 🌹 The Rose Proposal
 
 **Duration:** 30 seconds | **Genre:** Comedy Romance
-**Cast:** Tiko (boy), Lily (girl)
+**Cast:** Plonk (boy), Lily (girl)
 **Video:** `media/the_rose_proposal.mp4` (1080p, voices, speech bubbles, music)
 
 ## Script
@@ -35,7 +35,7 @@ The boy runs away.
 
 ## Staging used in the video
 
-| Scene | Tiko | Lily |
+| Scene | Plonk | Lily |
 |---|---|---|
 | 1 | Walks in sweating, rose half-hidden behind his back, scratches his head | Waves, then folds her arms and rolls her eyes at the phone line |
 | 2 | Kneels holding out the rose, hearts float up | Touched for a moment, then hands on hips for the income and shopping lines |
@@ -45,4 +45,4 @@ Additions beyond the script: the "..." freeze bubble, and Lily's angry reaction 
 
 ## Reel version
 
-`reels/scripts/the-rose-proposal.txt` makes this story with the reels maker. Differences from the original video: the characters face each other side-on, Lily gets angry (steam, 💢) when Tiko runs off, and the reel ends with Tiko's loud laugh instead of "THE END". A Vlipsy outro clip (Team Fortress 2, "Heh. Women.") is planned to go between the story and the laugh.
+`reels/scripts/the-rose-proposal.txt` makes this story with the reels maker. Differences from the original video: the characters face each other side-on, Lily gets angry (steam, 💢) when Plonk runs off, and after the story comes a Vlipsy outro clip (Team Fortress 2, "Heh. Women.") and then Plonk's loud laugh, instead of "THE END".

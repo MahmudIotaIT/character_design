@@ -24,25 +24,27 @@ async function probe(file) {
   return { dur: +j.format.duration, audio: j.streams.some(s => s.codec_type === 'audio'), video: j.streams.some(s => s.codec_type === 'video') };
 }
 
-// Tiko alone, laughing his head off, with a big "HA HA HA!" bubble.
+// Plonk alone, laughing his head off, with a big "HA HA HA!" bubble.
 async function laughScene(tl, dir, laughOpt, fps) {
   await fs.mkdir(path.join(dir, 'parts'), { recursive: true });
   let clip;
-  const custom = !ON.test(laughOpt) ? laughOpt : null;
+  // "Laugh: on" uses the bundled laugh (mixkit.co "Cartoon laugh voice" + "Crowd laugh" + "Human male casual laugh", free licence)
+  const bundled = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'assets', 'laugh.wav');
+  const custom = !ON.test(laughOpt) ? laughOpt : (await fs.access(bundled).then(() => bundled, () => null));
   if (custom) {
     const wav = path.join(dir, 'parts', 'laugh.wav');
     await run('ffmpeg', ['-v', 'error', '-y', '-i', custom, '-ac', '1', '-ar', '48000', wav]);
     const { dur } = await probe(wav);
     clip = { file: wav, dur, env: Array.from({ length: Math.ceil(dur * fps) }, (_, i) => +(.55 + .45 * Math.abs(Math.sin(i * .9))).toFixed(2)) };
   } else {
-    clip = await makeVoice({ text: 'HA HA HA HA HA! HAHAHAHA!', speaker: 'tiko', voices: {}, rate: 200, fps, shout: true, file: path.join(dir, 'parts', 'laugh.wav') });
+    clip = await makeVoice({ text: 'HA HA HA HA HA! HAHAHAHA!', speaker: 'plonk', voices: {}, rate: 200, fps, shout: true, file: path.join(dir, 'parts', 'laugh.wav') });
   }
   const dur = clip.dur + .5;
   const t2 = {
     width: tl.width, height: tl.height, fps, ground: tl.ground, scale: tl.scale, title: tl.title, background: tl.background, view: 'front',
-    chars: [{ id: 'tiko', kind: 'tiko', segs: [{ t0: 0, action: 'laugh', x0: 540 }], props: [] }],
-    lines: [{ speaker: 'tiko', t0: .1, dur: clip.dur, audio: clip.file, env: clip.env }],
-    bubbles: [{ t0: 0, t1: dur, speaker: 'tiko', text: 'HA HA HA! 😂', style: 'shout' }],
+    chars: [{ id: 'plonk', kind: 'plonk', segs: [{ t0: 0, action: 'laugh', x0: 540 }], props: [] }],
+    lines: [{ speaker: 'plonk', t0: .1, dur: clip.dur, audio: clip.file, env: clip.env }],
+    bubbles: [{ t0: 0, t1: dur, speaker: 'plonk', text: 'HA HA HA! 😂', style: 'shout' }],
     sfx: [], music: false, duration: +dur.toFixed(3)
   };
   const wav = path.join(dir, 'parts', 'laugh-mix.wav'), mp4 = path.join(dir, 'parts', 'laugh.mp4');

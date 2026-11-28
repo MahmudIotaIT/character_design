@@ -1,6 +1,6 @@
 # Reels Maker
 
-Write a script, run one command, and get a vertical reel for **Facebook Reels** and **YouTube Shorts**, starring Tiko and Lily.
+Write a script, run one command, and get a vertical reel for **Facebook Reels** and **YouTube Shorts**, starring Plonk and Lily.
 
 ```sh
 npm run setup                    # first time only
@@ -39,7 +39,7 @@ THE END.
 
 - **Dialogue**: `Name: text`. Quotes are optional. Add `(shouting)` for a red shout bubble.
 - **Directions**: any other line. The words in it pick the moves (see below).
-- **Who is who**: `Boy`, `Tiko`, `he` → Tiko. `Girl`, `Lily`, `she` → Lily. Using your own names? Add `Cast: Rahim = boy, Mina = girl`.
+- **Who is who**: `Boy`, `Plonk`, `he` → Plonk. `Girl`, `Lily`, `she` → Lily. Using your own names? Add `Cast: Rahim = boy, Mina = girl`.
 - **Timing comes from the voices**, so `Scene 1 (0–7 sec)` and `Duration:` lines are fine to keep but are ignored.
 
 ### Optional header lines
@@ -53,8 +53,8 @@ THE END.
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
 | `Voices:` | `mac` to use the built-in Mac voices instead |
 | `End:` | Text for the end card (default "THE END") |
-| `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ~/Downloads/heh-women.mp4`. Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
-| `Laugh:` | `on`: after everything, Tiko laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card. Or give a sound file to use as the laugh |
+| `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ../assets/heh-women.mp4` (paths are relative to the script). Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
+| `Laugh:` | `on`: after everything, Plonk laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card, using the bundled mixkit.co laugh in `reels/assets/laugh.wav`. Or give a sound file to use as the laugh |
 | `End: none` | No end card |
 | `Subtitle:` | Small line under the end card, e.g. `Follow for part 2!` |
 
@@ -70,7 +70,7 @@ Meme clips (Vlipsy, movies, games, TV) belong to their owners. On YouTube and Fa
 
 The reels use **Microsoft neural voices** (the voices behind Edge's "Read aloud"): free, no account or API key, natural-sounding. They come from the `edge-tts` tool, which needs internet and sends each line's text to Microsoft to be spoken.
 
-- Tiko: **en-US-BrianNeural** (casual young man)
+- Plonk: **en-US-BrianNeural** (casual young man)
 - Lily: **en-US-AvaNeural** (expressive young woman)
 - Shouted lines are spoken a bit faster, higher and louder.
 

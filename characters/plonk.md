@@ -1,7 +1,7 @@
-# Tiko
+# Plonk
 
 **Role:** The boy. Lead of the Doodle Duo.
-**Rig:** `rigs/2d/tiko.html` (main), `rigs/3d/tiko-3d.html`, `rigs/3d/tiko-plonk-3d.html`
+**Rig:** `rigs/2d/plonk.html` (main), `rigs/3d/plonk-3d.html`, `rigs/3d/plonk-stickman-3d.html`
 
 ## Personality
 
@@ -26,7 +26,7 @@ Sweet, nervous and over-confident in turns. He shows up with grand gestures (a r
 | Legs | Thin black lines (thigh 78, shin 78) with small flat feet pointing outward |
 | Line | `#111`, stroke width 7, round caps and joins |
 
-## Variant: Plonk Tiko (3D)
+## Variant: Plonk (3D)
 
 The first version of him, kept as an alternative outfit:
 
@@ -42,4 +42,4 @@ All 18: idle, stand proud, wave, talk, sit, sleep, wake up, walk, run, jump, dan
 
 ## Side view
 
-In reels, characters turn side-on (profile) to face each other. The profile has one eye at the front, the mouth at the front edge, and arms and legs that swing forward and back. Tiko's tie hangs at the front of his chest, and his hair curl stays on top. Facing left is the same drawing mirrored. Drawn in `reels/engine/rig.js`.
+In reels, characters turn side-on (profile) to face each other. The profile has one eye at the front, the mouth at the front edge, and arms and legs that swing forward and back. Plonk's tie hangs at the front of his chest, and his hair curl stays on top. Facing left is the same drawing mirrored. Drawn in `reels/engine/rig.js`.

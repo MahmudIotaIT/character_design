@@ -47,10 +47,10 @@ const splitClauses = s => s.split(/,\s*(?:and\s+|then\s+)?|\s+(?:and then|then|a
 
 export function plan(script, clips, opts = {}) {
   const ids = [...new Set([...script.used, ...script.beats.filter(b => b.type === 'dir').flatMap(b => mentions(b.text, script.cast).filter(x => x !== 'both'))])]
-    .filter(id => id === 'tiko' || id === 'lily');
-  if (!ids.length) ids.push('tiko');
-  ids.sort((a, b) => (a === 'tiko' ? -1 : 1) - (b === 'tiko' ? -1 : 1));
-  const MARK = ids.length === 1 ? { [ids[0]]: 540 } : { tiko: 330, lily: 750 };
+    .filter(id => id === 'plonk' || id === 'lily');
+  if (!ids.length) ids.push('plonk');
+  ids.sort((a, b) => (a === 'plonk' ? -1 : 1) - (b === 'plonk' ? -1 : 1));
+  const MARK = ids.length === 1 ? { [ids[0]]: 540 } : { plonk: 330, lily: 750 };
   const SIDE = id => (MARK[id] < 540 ? -1 : MARK[id] > 540 ? 1 : -1);
   const OFF = id => (SIDE(id) < 0 ? -300 : W + 300);
 

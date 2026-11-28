@@ -13,7 +13,7 @@ Context for Claude Code. Read this first when working on this repo.
 
 Two doodle stick characters and a **script-to-reel maker**:
 
-- **Tiko** (boy): big round white head, hair curl, slim white body, blue striped tie, thin black line limbs, no hands.
+- **Plonk** (boy): big round white head, hair curl, slim white body, blue striped tie, thin black line limbs, no hands.
 - **Lily** (girl): same style, side ponytail with blue hair tie, fringe, eyelashes, white A-line dress, blue striped bow.
 - Both started in a claude.ai chat (robot rig → 3D stickman → 2D doodle like the user's reference picture → female version → "The Rose Proposal" cartoon). The chat's artifacts were pulled into this repo.
 
@@ -22,15 +22,15 @@ Two doodle stick characters and a **script-to-reel maker**:
 | Topic | Decision |
 |---|---|
 | Style | **Flat 2D** doodle. The user rejected 3D ("I don't need 3D"). `rigs/3d/` and `archive/robot/` are kept only as history |
-| Voices | **Microsoft neural voices via `edge-tts`** (free, no key, needs internet). **English only** — the user said Bangla is not needed. Tiko = `en-US-BrianNeural`, Lily = `en-US-AvaNeural`. The user is happy with these. The user disliked the macOS `say` voices; they are only a fallback |
+| Voices | **Microsoft neural voices via `edge-tts`** (free, no key, needs internet). **English only** — the user said Bangla is not needed. Plonk = `en-US-BrianNeural`, Lily = `en-US-AvaNeural`. The user is happy with these. The user disliked the macOS `say` voices; they are only a fallback |
 | Facing | Characters **face each other in side (profile) view** when both are on screen; face where they walk/run; turn to the front when alone. `View: front` in a script keeps the old look |
 | Ending | When one runs off and the other is already upset, the one left **gets angry** (hands on hips, steam, 💢), looking where they went |
-| End card | The user wanted **"THE END" removed**. Instead: story → **outro clip** (a Vlipsy meme clip) → **loud laugh** (Tiko laughing, "HA HA HA! 😂", boosted ~9 dB) |
+| Names | The boy was renamed from Tiko to **Plonk** (2026-11-28). Internal id is `plonk`; `tiko` still works as an alias in scripts |
+| End card | The user wanted **"THE END" removed**. Instead: story → **outro clip** (`reels/assets/heh-women.mp4`, Vlipsy "Team Fortress 2 – Heh. Women.", 2 s, has a VLIPSY watermark; user knows the Valve copyright-claim risk) → **loud laugh** (Plonk laughing, "HA HA HA! 😂", boosted ~9 dB). `Laugh: on` uses `reels/assets/laugh.wav`, built from mixkit.co free laugh SFX (Cartoon laugh voice #2882 + Crowd laugh #424 + Human male casual laugh #411) |
 | Output | 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo, loudness-normalised (−13 LUFS), `+faststart`. One file works for both platforms |
 
 ## Open task
 
-- **Vlipsy outro clip not added yet.** The user wants https://vlipsy.com/clips/Ubgj6BsC ("Team Fortress 2 – Heh. Women.") after the story. The page is JavaScript-rendered, so Claude could not download it; the user must download it. Then in `reels/scripts/the-rose-proposal.txt` un-comment line 4 (`# Outro: ~/Downloads/heh-women.mp4`) with the real filename, re-render, commit and push. Already told the user about the copyright-claim risk (Valve content).
 - 3D showcase videos (`stickman_3d.mp4`, `plonk_stickman_3d.mp4`) were never found in Downloads; low priority.
 
 ## Setup on a new machine
@@ -68,10 +68,10 @@ Claude cannot watch or hear video. To check a render: `--stills N` (or `--no-vid
 ## Repo layout
 
 ```
-characters/     tiko.md, lily.md (character sheets)
+characters/     plonk.md, lily.md (character sheets)
 docs/           style-guide.md, rig-reference.md (2D showcase rig)
 stories/        the-rose-proposal.md (script + staging notes)
-reels/          make.mjs, lib/, engine/, scripts/ (*.txt stories), README.md (user guide)
+reels/          make.mjs, lib/, engine/, scripts/ (*.txt stories), assets/ (outro clip, laugh sound), README.md (user guide)
 output/         rendered reels (mp4, thumbnail, srt, post, timeline); voices/, mix.wav, parts/, stills/ are git-ignored
 rigs/2d/        standalone interactive rigs (main character pages)
 rigs/3d/, archive/robot/   history only
