@@ -133,6 +133,11 @@ export function plan(script, clips, opts = {}) {
             d = move(c, OFF(id), r.action, r.speed, t); c.on = false;
             if (r.sfx) out.sfx.push({ t: +t.toFixed(3), type: r.sfx });
             c.state = { action: r.action }; d = Math.min(d, 1.2);
+            const left = partner(c);
+            if (left && left.on && ['fold', 'eyeroll', 'angry', 'hips', 'surprised'].includes(left.state.action.replace('.m', ''))) {
+              out.reaction = { id: left.id, t: t + .5 };
+              setState(left, t + .5, { action: 'angry' }, { blend: .3 });
+            }
           } else if (r.kind === 'freeze') {
             const s = lastSeg(c);
             const holdAt = s.hold ? s.holdAt : +(t - s.t0).toFixed(3);
@@ -191,7 +196,7 @@ export function plan(script, clips, opts = {}) {
   }
   void lastSpeaker;
 
-  T += .5;
+  T += out.reaction ? 1.6 : .5;  // give a final reaction time to land
   out.endAt = +T.toFixed(3);
   out.endText = script.endText || script.options.end || 'THE END';
   out.endSub = script.options.subtitle || '';

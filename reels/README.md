@@ -92,7 +92,7 @@ If there is no internet (or Microsoft changes the service; edge-tts is not an of
 | sits · sleeps · wakes up | Those moves |
 | rose, flower, bouquet | Whoever is mentioned holds a rose. "She takes the rose" hands it over |
 
-Lines starting with "WHAT?!" or "Wait!" get a surprised jump. "Hmm…" gets a thinking pose. "Haha" gets a laugh. A speaker who is kneeling, sitting or holding a pose keeps it while talking. Their mouth moves with the voice.
+Lines starting with "WHAT?!" or "Wait!" get a surprised jump. "Hmm…" gets a thinking pose. "Haha" gets a laugh. If someone runs or walks off while the other is already upset (arms folded, shocked, angry), the one left behind gets angry: hands on hips, steam and an anger mark, looking where they went. A short pause before the end card lets it land. A speaker who is kneeling, sitting or holding a pose keeps it while talking. Their mouth moves with the voice.
 
 ## Upload checklist
 

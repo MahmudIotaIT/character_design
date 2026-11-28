@@ -97,13 +97,18 @@
     const lookFor = (c, s) => {
       if (s.look !== undefined) return s.look;
       if (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) return Math.sign(s.x1 - s.x0);
-      const other = chars.find(o => o !== c && o.x > -60 && o.x < 1140);
+      const other = chars.find(o => o !== c);
       return other ? clamp((other.x - c.x) / 150, -1, 1) * .85 : 0;
     };
     chars.forEach(c => {
       const segs = c.def.segs, i = c.i, s = segs[i];
       let p = poseFor(s, t);
-      const sideFor = (c, s) => (s.view || TL.view || 'side') === 'front' ? 0 : lookFor(c, s) / .85 > .5 ? 1 : lookFor(c, s) / .85 < -.5 ? -1 : (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) ? Math.sign(s.x1 - s.x0) : 0;
+      const sideFor = (c, s) => {
+        if ((s.view || TL.view || 'side') === 'front') return 0;
+        if (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) return Math.sign(s.x1 - s.x0);
+        const other = chars.find(o => o !== c && o.x > -60 && o.x < 1140);
+        return other ? Math.sign(other.x - c.x) : 0;
+      };
       p.look = lookFor(c, s); p.side = sideFor(c, s);
       if (i > 0) {
         const k = ease(clamp((t - s.t0) / (s.blend || .35), 0, 1));

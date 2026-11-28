@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0 };
+  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0, steam: 0 };
   const FACE_KEYS = ['eyeOpen', 'happy', 'closed', 'pupX', 'pupY', 'smile', 'mouthOpen', 'mouthW', 'blush', 'tear', 'sweat', 'bang', 'quest', 'faceX', 'faceY', 'hearts', 'zzz'];
   const ARM_KEYS = ['lSh', 'lEl', 'rSh', 'rEl', 'propBehind', 'propL'];
 
@@ -41,7 +41,7 @@
     freeze: () => ({ eyeOpen: 1.35, smile: 0, mouthW: .35, sweat: 1 }),
     fold: t => ({ lSh: 20, lEl: -125, rSh: 20, rEl: -125, smile: -.35, mouthW: .7, eyeOpen: .6, headR: 6 + 2 * sin(t * 1.2), rot: -2, sy: 1 + .01 * sin(t * 2) }),
     eyeroll: t => ({ lSh: 20, lEl: -125, rSh: 20, rEl: -125, smile: -.35, mouthW: .7, eyeOpen: .8, pupY: -7, pupX: 5 * sin(t * 4), headR: 8, rot: -2 }),
-    angry: t => ({ lSh: 52, lEl: -98, rSh: 52, rEl: -98, smile: -.8, mouthW: .6, eyeOpen: .75, blush: 1, x: 2.5 * sin(t * 32), headR: -4, rot: -3 }),
+    angry: t => ({ lSh: 52, lEl: -98, rSh: 52, rEl: -98, smile: -.8, mouthW: .6, eyeOpen: .75, blush: 1, x: 2.5 * sin(t * 32), headR: -4, rot: -3, steam: 1, y: -10 * max(0, sin(t * 9)) * (t % 1.4 < .45 ? 1 : 0) }),
     nervous: t => ({ lSh: 136, lEl: 35 + 10 * sin(t * 14), rSh: 14, rEl: 8, smile: .35, mouthW: .7, sweat: 1, headR: -6 + 2 * sin(t * 2), pupX: -4, x: 2 * sin(t * 2.5) }),
     sneak: t => ({ lSh: 136, lEl: 35 + 10 * sin(t * 14), rSh: 4, rEl: 6, propBehind: 1, smile: .35, mouthW: .7, sweat: 1, headR: -5 + 2 * sin(t * 2) }),
     clutch: t => ({ lSh: 22, lEl: -118, rSh: 22, rEl: -118, smile: .3, mouthW: .7, eyeOpen: 1.1, sweat: .6, headR: -3, sy: 1 + .01 * sin(t * 2) }),
@@ -156,6 +156,8 @@ ${arm('armL')}${arm('armR')}
       quest: mk('text', { x: 0, y: 0, 'font-size': 110, 'font-weight': 900, 'font-family': 'system-ui,sans-serif', fill: '#23406e', stroke: 'none', 'text-anchor': 'middle' })
     };
     P.quest.textContent = '?';
+    P.steam = [0, 1, 2, 3].map(() => mk('path', { d: 'M-14,6 q-10,-14 6,-18 q6,-14 20,-4 q14,2 8,16 q-2,10 -14,8 q-10,8 -20,-2 z', fill: '#fff', stroke: '#111', 'stroke-width': 4 }));
+    P.vein = mk('path', { d: 'M-6,-20 Q-4,-6 -20,-6 M6,-20 Q4,-6 20,-6 M-6,20 Q-4,6 -20,6 M6,20 Q4,6 20,6', fill: 'none', stroke: '#e03131', 'stroke-width': 6 });
     P.bang.innerHTML = '<path d="M-11,-70 L11,-70 L6,-8 L-6,-8 Z" fill="#ff5a4a" stroke-width="6"/><circle cx="0" cy="18" r="11" fill="#ff5a4a" stroke-width="6"/>';
 
     // 0 = front view, 1 = side view facing right, -1 = side view facing left (mirrored)
@@ -247,6 +249,8 @@ ${arm('armL')}${arm('armR')}
       P.star.forEach((e, i) => { const k = abs(sin(now * 4 + i * 1.3)); tr(e, STARPOS[i][0], STARPOS[i][1] + oy * .25, .6 + k * .9, now * 60 + i * 30, p.stars * (.3 + .7 * k)); });
       tr(P.bang, 545 + ox, 150 + oy * .5, .6 + .5 * p.bang, 8, p.bang);
       tr(P.quest, 545 + ox, 175 + 6 * sin(now * 3), .5 + .5 * p.quest, 10, p.quest);
+      P.steam.forEach((e, i) => { const q = (now * 1.1 + i / 4) % 1, side = i % 2 ? 1 : -1; tr(e, 400 + side * (70 + 50 * q) + ox, 140 - q * 130 + oy + p.headY, 1 + q * 1.3, side * 20 * q, p.steam * sin(q * PI)); });
+      tr(P.vein, 478 + ox, 176 + oy + p.headY, (.8 + .15 * sin(now * 14)) * p.steam, 0, p.steam);
     }
     return { g, kind, draw, setProp };
   }
