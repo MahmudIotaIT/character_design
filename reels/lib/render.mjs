@@ -20,13 +20,13 @@ export async function openStage(tl) {
   return { browser, page, shot, errors };
 }
 
-export async function renderVideo(tl, wav, outFile, onProgress = () => {}) {
+export async function renderVideo(tl, wav, outFile, onProgress = () => {}, { loudness = -13 } = {}) {
   const { browser, shot, errors } = await openStage(tl);
   const frames = Math.ceil(tl.duration * tl.fps);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y',
     '-f', 'image2pipe', '-framerate', String(tl.fps), '-c:v', 'mjpeg', '-i', '-',
     '-i', wav,
-    '-filter:a', 'loudnorm=I=-13:TP=-1.5:LRA=11',
+    '-filter:a', `loudnorm=I=${loudness}:TP=-1:LRA=11`,
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(tl.fps),
     '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
     '-movflags', '+faststart', '-shortest', outFile], { stdio: ['pipe', 'inherit', 'inherit'] });

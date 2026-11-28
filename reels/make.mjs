@@ -10,6 +10,7 @@ import { parseScript } from './lib/parse.mjs';
 import { plan } from './lib/plan.mjs';
 import { makeVoice, mix } from './lib/audio.mjs';
 import { renderVideo, renderStills } from './lib/render.mjs';
+import { addEnding, resolveMedia } from './lib/ending.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, def) => { const i = args.indexOf('--' + name); if (i < 0) return def; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -59,6 +60,8 @@ if (timelineFile) {
   clips.forEach(c => used.add(c.voice));
   console.log(`   Voices: ${[...used].join(', ')}`);
   tl = plan(script, clips, { fps });
+  tl.outro = resolveMedia(script.options.outro, scriptFile) || undefined;
+  tl.laugh = script.options.laugh && !/^(off|no|false|0)$/i.test(script.options.laugh) ? (/^(on|yes|true|1)$/i.test(script.options.laugh) ? 'on' : resolveMedia(script.options.laugh, scriptFile)) : undefined;
   await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
 }
 
@@ -90,8 +93,11 @@ await fs.writeFile(path.join(dir, 'post.txt'),
 if (!noVideo) {
   const mp4 = path.join(dir, `${slug}.mp4`);
   const t0 = Date.now();
-  await renderVideo(tl, wav, mp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
+  const ending = tl.outro || tl.laugh;
+  const storyMp4 = ending ? path.join(dir, 'story.mp4') : mp4;
+  await renderVideo(tl, wav, storyMp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
   process.stdout.write('\n');
+  if (ending) { console.log(`🎞  Adding ending:${tl.outro ? ' outro clip' : ''}${tl.laugh ? ' + loud laugh' : ''}`); await addEnding({ tl, dir, storyMp4, outMp4: mp4, outro: tl.outro, laugh: tl.laugh, fps: tl.fps }); }
   const { size } = await fs.stat(mp4);
   console.log(`✅ ${mp4}  (${(size / 1e6).toFixed(1)} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s to render)`);
 }

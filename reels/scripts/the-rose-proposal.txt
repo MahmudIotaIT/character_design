@@ -1,5 +1,7 @@
 🌹 Title: The Rose Proposal
 Duration: 30 seconds | Comedy Romance
+Laugh: on
+# Outro: ~/Downloads/heh-women.mp4
 
 Scene 1 (0–7 sec)
 Boy nervously approaches a girl, hiding a red rose behind his back.
@@ -20,4 +22,3 @@ Boy: "Actually... this rose is for my mom!"
 Girl: "WHAT?!"
 Boy runs away.
 Boy (shouting): "MOM! I'M GETTING MARRIED!"
-THE END.

@@ -197,11 +197,13 @@ export function plan(script, clips, opts = {}) {
   void lastSpeaker;
 
   T += out.reaction ? 1.6 : .5;  // give a final reaction time to land
-  out.endAt = +T.toFixed(3);
+  // An outro clip or a closing laugh replaces the "THE END" card
+  const noCard = script.options.outro || /^(on|yes|true|1)$/i.test(script.options.laugh || '') || /^(none|off|no)$/i.test(script.options.end || '');
+  out.endAt = noCard ? undefined : +T.toFixed(3);
   out.endText = script.endText || script.options.end || 'THE END';
   out.endSub = script.options.subtitle || '';
-  out.sfx.push({ t: out.endAt, type: 'ding' });
-  out.duration = +(T + 2.2).toFixed(3);
+  if (!noCard) out.sfx.push({ t: out.endAt, type: 'ding' });
+  out.duration = +(T + (noCard ? .2 : 2.2)).toFixed(3);
   out.music = !/^(off|no|false|0)$/i.test(script.options.music || 'on');
   out.chars = ids.map(id => ({ id, kind: C[id].kind, segs: C[id].segs, props: C[id].props }));
   return out;

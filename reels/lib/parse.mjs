@@ -15,7 +15,7 @@ export const ALIASES = {
   lily: ['lily', 'girl', 'woman', 'lady', 'girlfriend', 'wife', 'she', 'her', 'মেয়ে', 'মেয়েটা', 'মেয়েটি', 'মেয়ে']
 };
 export const PRONOUNS = new Set(['he', 'him', 'his', 'she', 'her']);
-const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view'];
+const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view', 'outro', 'laugh'];
 const IGNORE_KEYS = ['duration', 'genre', 'format', 'length', 'note', 'notes'];
 
 const stripQuotes = s => s.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
@@ -37,7 +37,7 @@ export function parseScript(text) {
 
   for (const rawLine of text.split(/\r?\n/)) {
     const s = rawLine.trim();
-    if (!s) continue;
+    if (!s || s.startsWith('#') || s.startsWith('//')) continue;
     const pre = lead(s);
     const h = s.slice(pre.length);
     let m;

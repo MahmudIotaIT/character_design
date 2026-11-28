@@ -4,3 +4,5 @@ output/*/voices/
 output/*/mix.wav
 output/*/stills/
 .venv/
+output/*/parts/
+output/*/story.mp4

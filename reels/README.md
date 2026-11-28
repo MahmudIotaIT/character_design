@@ -53,7 +53,18 @@ THE END.
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
 | `Voices:` | `mac` to use the built-in Mac voices instead |
 | `End:` | Text for the end card (default "THE END") |
+| `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ~/Downloads/heh-women.mp4`. Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
+| `Laugh:` | `on`: after everything, Tiko laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card. Or give a sound file to use as the laugh |
+| `End: none` | No end card |
 | `Subtitle:` | Small line under the end card, e.g. `Follow for part 2!` |
+
+Lines starting with `#` are notes and are ignored.
+
+### Ending
+
+By default the reel ends on a "THE END" card. With `Outro:` and/or `Laugh:` the card is dropped and the reel goes: story → outro clip → loud laugh.
+
+Meme clips (Vlipsy, movies, games, TV) belong to their owners. On YouTube and Facebook they can trigger a copyright claim: the video may be muted, blocked in some countries, or have its earnings go to the owner. Keep clips short, and expect that risk if the channel is monetised.
 
 ### Voices
 
