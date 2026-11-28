@@ -16,7 +16,9 @@ A pair of flat 2D doodle stick characters, **Tiko** and **Lily**, fully rigged i
 | `rigs/3d/tiko-3d.html` | Earlier 3D (Three.js) version of Tiko |
 | `rigs/3d/tiko-plonk-3d.html` | 3D variant: yellow "plonk" cap and tee, blue 3/4 pants, sneakers |
 | `archive/robot/` | The original robot character rigs the stickman rig was built from |
-| `media/` | Put exported videos here (see below) |
+| `media/tiko_2d.mp4` | Tiko showcase video, all 18 actions (~58 s, no sound) |
+| `media/lily_2d.mp4` | Lily showcase video, all 18 actions (~58 s, no sound) |
+| `media/the_rose_proposal.mp4` | "The Rose Proposal" cartoon, 30 s, 1080p, voices and music |
 
 ## Run
 
@@ -42,13 +44,7 @@ Set `window.RENDER = true` before the page script runs. The page then becomes a 
 
 ## Not in this repo
 
-These were made in the original chat's sandbox and never published, so they could not be pulled in:
-
-- `stickman_2d.mp4`, `stickwoman_2d.mp4` (character showcase videos, ~58 s)
-- `stickman_3d.mp4`, `plonk_stickman_3d.mp4`
-- `the_rose_proposal.mp4` (30 s, 1080p, with voices and music)
-
-Download them from the chat and drop them into `media/`.
+The 3D showcase videos `stickman_3d.mp4` and `plonk_stickman_3d.mp4` are not included yet. Download them from the original chat and drop them into `media/`.
 
 ## Online versions
 

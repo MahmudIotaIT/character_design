@@ -2,7 +2,7 @@
 
 **Duration:** 30 seconds | **Genre:** Comedy Romance
 **Cast:** Tiko (boy), Lily (girl)
-**Video:** `media/the_rose_proposal.mp4` (1080p, voices, speech bubbles, music; add it from the chat)
+**Video:** `media/the_rose_proposal.mp4` (1080p, voices, speech bubbles, music)
 
 ## Script
 
