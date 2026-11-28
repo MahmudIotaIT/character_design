@@ -53,7 +53,7 @@ THE END.
 | `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
 | `Voices:` | `mac` to use the built-in Mac voices instead |
 | `End:` | Text for the end card (default "THE END") |
-| `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ../assets/heh-women.mp4` (paths are relative to the script). Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
+| `Outro:` | A video clip to play after the story instead of the end card, e.g. `Outro: ../../meems/Women_Hahaha_Meme_Video_Download.mp4` (paths are relative to the script). Any size: landscape clips are fitted over a blurred copy to fill the vertical frame |
 | `Laugh:` | `on`: after everything, Plonk laughs his head off (loud, with a "HA HA HA! 😂" bubble) instead of the end card, using the bundled mixkit.co laugh in `reels/assets/laugh.wav`. Or give a sound file to use as the laugh |
 | `End: none` | No end card |
 | `Subtitle:` | Small line under the end card, e.g. `Follow for part 2!` |

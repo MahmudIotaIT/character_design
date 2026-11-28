@@ -1,7 +1,7 @@
 🌹 Title: The Rose Proposal
 Duration: 30 seconds | Comedy Romance
 Laugh: on
-Outro: ../assets/heh-women.mp4
+Outro: ../../meems/Women_Hahaha_Meme_Video_Download.mp4
 
 Scene 1 (0–7 sec)
 Boy nervously approaches a girl, hiding a red rose behind his back.

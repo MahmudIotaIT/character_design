@@ -45,4 +45,4 @@ Additions beyond the script: the "..." freeze bubble, and Lily's angry reaction 
 
 ## Reel version
 
-`reels/scripts/the-rose-proposal.txt` makes this story with the reels maker. Differences from the original video: the characters face each other side-on, Lily gets angry (steam, 💢) when Plonk runs off, and after the story comes a Vlipsy outro clip (Team Fortress 2, "Heh. Women.") and then Plonk's loud laugh, instead of "THE END".
+`reels/scripts/the-rose-proposal.txt` makes this story with the reels maker. Differences from the original video: the characters face each other side-on, Lily gets angry (steam, 💢) when Plonk runs off, and after the story comes the "Women... hahaha" meme clip (Team Fortress 2) and then Plonk's loud laugh, instead of "THE END".

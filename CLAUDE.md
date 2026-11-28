@@ -26,7 +26,7 @@ Two doodle stick characters and a **script-to-reel maker**:
 | Facing | Characters **face each other in side (profile) view** when both are on screen; face where they walk/run; turn to the front when alone. `View: front` in a script keeps the old look |
 | Ending | When one runs off and the other is already upset, the one left **gets angry** (hands on hips, steam, 💢), looking where they went |
 | Names | The boy was renamed from Tiko to **Plonk** (2026-11-28). Internal id is `plonk`; `tiko` still works as an alias in scripts |
-| End card | The user wanted **"THE END" removed**. Instead: story → **outro clip** (`reels/assets/heh-women.mp4`, Vlipsy "Team Fortress 2 – Heh. Women.", 2 s, has a VLIPSY watermark; user knows the Valve copyright-claim risk) → **loud laugh** (Plonk laughing, "HA HA HA! 😂", boosted ~9 dB). `Laugh: on` uses `reels/assets/laugh.wav`, built from mixkit.co free laugh SFX (Cartoon laugh voice #2882 + Crowd laugh #424 + Human male casual laugh #411) |
+| End card | The user wanted **"THE END" removed**. Instead: story → **outro clip** (`meems/Women_Hahaha_Meme_Video_Download.mp4`, the full 8 s TF2 "Women... hahaha" meme the user downloaded; user knows the Valve copyright-claim risk. `meems/` holds the user's meme downloads) → **loud laugh** (Plonk laughing, "HA HA HA! 😂", boosted ~9 dB). `Laugh: on` uses `reels/assets/laugh.wav`, built from mixkit.co free laugh SFX (Cartoon laugh voice #2882 + Crowd laugh #424 + Human male casual laugh #411) |
 | Output | 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo, loudness-normalised (−13 LUFS), `+faststart`. One file works for both platforms |
 
 ## Open task
@@ -71,8 +71,9 @@ Claude cannot watch or hear video. To check a render: `--stills N` (or `--no-vid
 characters/     plonk.md, lily.md (character sheets)
 docs/           style-guide.md, rig-reference.md (2D showcase rig)
 stories/        the-rose-proposal.md (script + staging notes)
-reels/          make.mjs, lib/, engine/, scripts/ (*.txt stories), assets/ (outro clip, laugh sound), README.md (user guide)
+reels/          make.mjs, lib/, engine/, scripts/ (*.txt stories), assets/ (laugh sound), README.md (user guide)
 output/         rendered reels (mp4, thumbnail, srt, post, timeline); voices/, mix.wav, parts/, stills/ are git-ignored
+meems/          meme clips the user downloaded (outro clips)
 rigs/2d/        standalone interactive rigs (main character pages)
 rigs/3d/, archive/robot/   history only
 media/          showcase videos from the original chat
