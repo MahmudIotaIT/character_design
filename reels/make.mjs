@@ -48,11 +48,16 @@ if (timelineFile) {
   for (const k in script.options) if (k.startsWith('voice:')) { const who = k.slice(6); const id = script.cast[who] || (/girl|lily/.test(who) ? 'lily' : 'tiko'); voices[id] = script.options[k]; }
   const rate = +(script.options.speed || 185);
   console.log(`🎙  Recording ${lines.length} voice lines…`);
+  const used = new Set();
   const clips = [];
   for (const [i, b] of lines.entries()) {
     b.clipIndex = i;
-    clips.push(await makeVoice({ text: b.text, speaker: b.speaker, voices, rate, fps, file: path.join(dir, 'voices', `${String(i + 1).padStart(2, '0')}-${b.speaker}.wav`) }));
+    const letters = b.text.replace(/[^\p{L}]/gu, ''), caps = letters.length > 1 && letters === letters.toUpperCase() && /[A-Z]/.test(letters);
+    const shout = /shout|yell|scream/i.test(b.paren) || (caps && /!/.test(b.text));
+    clips.push(await makeVoice({ text: b.text, speaker: b.speaker, voices, rate, fps, shout, engine: (script.options.voices || 'edge').toLowerCase(), file: path.join(dir, 'voices', `${String(i + 1).padStart(2, '0')}-${b.speaker}.wav`) }));
   }
+  clips.forEach(c => used.add(c.voice));
+  console.log(`   Voices: ${[...used].join(', ')}`);
   tl = plan(script, clips, { fps });
   await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
 }

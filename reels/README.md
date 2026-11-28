@@ -3,8 +3,7 @@
 Write a script, run one command, and get a vertical reel for **Facebook Reels** and **YouTube Shorts**, starring Tiko and Lily.
 
 ```sh
-npm install                      # first time only
-npx playwright install chromium  # first time only
+npm run setup                    # first time only
 npm run reel -- reels/scripts/the-rose-proposal.txt
 ```
 
@@ -50,13 +49,22 @@ THE END.
 | `Background:` | `park` (default), `room`, `plain` |
 | `Music:` | `on` (default), `off` |
 | `Speed:` | Speaking speed, words per minute (default 185) |
-| `Voice Boy:` / `Voice Girl:` | Any macOS voice, e.g. `Rishi`, `Daniel`, `Samantha`. Run `say -v '?'` to list them |
+| `Voice Boy:` / `Voice Girl:` | A neural voice, e.g. `en-US-AndrewNeural` (see Voices below) |
+| `Voices:` | `mac` to use the built-in Mac voices instead |
 | `End:` | Text for the end card (default "THE END") |
 | `Subtitle:` | Small line under the end card, e.g. `Follow for part 2!` |
 
 ### Voices
 
-Tiko uses **Aman** and Lily uses **Tara** (Indian English). For a line written in **Bangla**, the maker uses **Piya**, the only Bangla voice on macOS. It is a female voice, so for Tiko it is pitched down.
+The reels use **Microsoft neural voices** (the voices behind Edge's "Read aloud"): free, no account or API key, natural-sounding. They come from the `edge-tts` tool, which needs internet and sends each line's text to Microsoft to be spoken.
+
+- Tiko: **en-US-BrianNeural** (casual young man)
+- Lily: **en-US-AvaNeural** (expressive young woman)
+- Shouted lines are spoken a bit faster, higher and louder.
+
+Pick others in the script header, e.g. `Voice Boy: en-US-AndrewNeural` / `Voice Girl: en-US-EmmaNeural`. Good English options: Andrew, Brian, Guy, Roger, Christopher (male); Ava, Emma, Jenny, Aria, Michelle, Ana (a child's voice) (female); and Indian English `en-IN-PrabhatNeural` / `en-IN-NeerjaNeural`. List all: `.venv/bin/edge-tts --list-voices`.
+
+If there is no internet (or Microsoft changes the service; edge-tts is not an official API), the maker says so and falls back to the Mac voices. `Voices: mac` forces the Mac voices.
 
 ### Words the directions understand
 
@@ -92,4 +100,4 @@ Lines starting with "WHAT?!" or "Wait!" get a surprised jump. "Hmm…" gets a th
 
 ## How it works
 
-`lib/parse.mjs` reads the script → `lib/audio.mjs` records each line with macOS `say` and measures mouth movement → `lib/plan.mjs` turns the directions into a timeline → `engine/stage.html` draws any moment of that timeline (`engine/rig.js` holds the characters) → `lib/render.mjs` steps through every frame in headless Chromium and pipes them into ffmpeg with the mixed audio (voices, music bed, pop / whoosh / ding sounds).
+`lib/parse.mjs` reads the script → `lib/audio.mjs` records each line with a neural voice (edge-tts, falling back to macOS `say`) and measures mouth movement → `lib/plan.mjs` turns the directions into a timeline → `engine/stage.html` draws any moment of that timeline (`engine/rig.js` holds the characters) → `lib/render.mjs` steps through every frame in headless Chromium and pipes them into ffmpeg with the mixed audio (voices, music bed, pop / whoosh / ding sounds).

@@ -5,11 +5,11 @@ A pair of flat 2D doodle stick characters, **Tiko** and **Lily**, fully rigged i
 ## Make a reel from a script
 
 ```sh
-npm install && npx playwright install chromium   # first time only
+npm run setup   # first time only
 npm run reel -- reels/scripts/the-rose-proposal.txt
 ```
 
-You get a vertical MP4 for Facebook Reels and YouTube Shorts, plus a thumbnail, captions and post text, in `output/<title>/`. How to write scripts: [reels/README.md](reels/README.md). Needs macOS (for the `say` voices) and ffmpeg.
+You get a vertical MP4 for Facebook Reels and YouTube Shorts, plus a thumbnail, captions and post text, in `output/<title>/`. How to write scripts: [reels/README.md](reels/README.md). Needs macOS, ffmpeg, Python 3, and internet for the voices.
 
 ## What's inside
 

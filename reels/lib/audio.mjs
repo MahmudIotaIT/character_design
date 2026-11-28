@@ -1,8 +1,9 @@
-// Voices (macOS `say`), lip-sync envelopes, a generated music bed, sound effects and the final mix.
+// Voices (Microsoft neural voices via edge-tts, macOS `say` as fallback), lip-sync envelopes, a generated music bed, sound effects and the final mix.
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const run = promisify(execFile);
 export const SR = 48000;
@@ -32,16 +33,44 @@ function speakable(text) {
     .trim();
 }
 
-export async function makeVoice({ text, speaker, voices, rate, file, fps }) {
+// Microsoft neural voices through edge-tts (free, no key, needs internet)
+const EDGE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.venv', 'bin', 'edge-tts');
+export const EDGE_VOICES = { tiko: 'en-US-BrianNeural', lily: 'en-US-AvaNeural' };
+const isEdgeVoice = v => /Neural$/.test(v || '');
+let edgeWarned = false;
+
+async function edgeVoice({ text, voice, rate, shout, txt, out }) {
+  const pct = Math.round((rate / 175 - 1) * 100) + (shout ? 10 : 0);
+  const args = ['--voice', voice, '-f', txt, '--rate', `${pct >= 0 ? '+' : ''}${pct}%`, '--write-media', out];
+  if (shout) args.push('--pitch', '+15Hz', '--volume', '+20%');
+  await run(EDGE, args, { timeout: 60000 });
+}
+
+export async function makeVoice({ text, speaker, voices, rate, file, fps, shout = false, engine = 'edge' }) {
   const bangla = BANGLA.test(text);
-  const voice = voices[speaker] || (bangla ? 'Piya' : DEFAULT_VOICES[speaker] || 'Samantha');
-  const txt = file.replace(/\.wav$/, '.txt'), aiff = file.replace(/\.wav$/, '.aiff');
+  const txt = file.replace(/\.wav$/, '.txt'), raw = file.replace(/\.wav$/, '.src');
   await fs.writeFile(txt, speakable(text) || '...');
-  await run('say', ['-v', bangla && !voices[speaker] ? 'Piya' : voice, '-r', String(rate), '-o', aiff, '-f', txt]);
-  // Only a female Bangla voice ships with macOS: pitch it down for Tiko.
-  const af = bangla && speaker === 'tiko' && !voices[speaker] ? ['-af', `asetrate=${SR}*0.8,aresample=${SR},atempo=1.25`] : [];
-  await run('ffmpeg', ['-v', 'error', '-y', '-i', aiff, ...af, '-ac', '1', '-ar', String(SR), file]);
-  await fs.rm(aiff, { force: true });
+  let voice = voices[speaker], used = null;
+  const wantEdge = engine !== 'mac' && (!voice || isEdgeVoice(voice));
+  if (wantEdge) {
+    const v = voice && isEdgeVoice(voice) ? voice : (bangla ? (speaker === 'lily' ? 'bn-BD-NabanitaNeural' : 'bn-BD-PradeepNeural') : EDGE_VOICES[speaker] || 'en-US-AvaNeural');
+    try { await edgeVoice({ text, voice: v, rate, shout, txt, out: raw }); used = v; }
+    catch (e) {
+      if (!edgeWarned) { console.log(`\n⚠️  Neural voice failed (${e.code === 'ENOENT' ? 'edge-tts not installed, run: npm run setup' : 'no internet?'}). Using Mac voices instead.`); edgeWarned = true; }
+    }
+  }
+  let af = [];
+  if (!used) {
+    const mac = voice && !isEdgeVoice(voice) ? voice : (bangla ? 'Piya' : DEFAULT_VOICES[speaker] || 'Samantha');
+    await run('say', ['-v', mac, '-r', String(rate), '-o', raw + '.aiff', '-f', txt]);
+    await fs.rename(raw + '.aiff', raw);
+    // Only a female Bangla voice ships with macOS: pitch it down for Tiko.
+    if (bangla && speaker === 'tiko' && !voice) af = ['-af', `asetrate=${SR}*0.8,aresample=${SR},atempo=1.25`];
+    used = mac;
+  }
+  voice = used;
+  await run('ffmpeg', ['-v', 'error', '-y', '-i', raw, ...af, '-ac', '1', '-ar', String(SR), file]);
+  await fs.rm(raw, { force: true });
   let pcm = await decode(file);
   // trim silence, keep a short pad
   let a = 0, b = pcm.length - 1;
