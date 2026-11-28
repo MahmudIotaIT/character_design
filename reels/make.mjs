@@ -13,7 +13,8 @@ import { makeVoice, mix } from './lib/audio.mjs';
 import { renderVideo, renderStills, renderHookPng } from './lib/render.mjs';
 import { addEnding, resolveMedia, probe } from './lib/ending.mjs';
 
-// Every reel opens on the "Women... hahaha" meme as the hook, unless the script says "Intro: none" or names another clip.
+// Every reel opens on the "Women... hahaha" meme as the hook and ends on it too,
+// unless the script says "Intro: none" / "Outro: none" or names another clip.
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_INTRO = { file: path.join(ROOT, 'meems', 'Womenmemetemplate.mp4'), trim: [0.4, 3.6] };
 const parseTrim = s => { const m = (s || '').match(/([\d.]+)\s*[-–to]+\s*([\d.]+)/); return m ? [+m[1], +m[2]] : undefined; };
@@ -69,6 +70,8 @@ if (timelineFile) {
   tl = plan(script, clips, { fps });
   tl.outro = resolveMedia(script.options.outro, scriptFile) || undefined;
   if (tl.outro) tl.outroTrim = parseTrim(script.options['outro trim']);
+  // ...and closes on it again, unless the script says "Outro: none" or names another clip
+  else if (!script.options.outro && await exists(DEFAULT_INTRO.file)) { tl.outro = DEFAULT_INTRO.file; tl.outroTrim = DEFAULT_INTRO.trim; }
   const intro = script.options.intro;
   if (intro && !/^(none|off|no)$/i.test(intro)) { tl.intro = resolveMedia(intro, scriptFile); tl.introTrim = parseTrim(script.options['intro trim']); }
   else if (!intro && await exists(DEFAULT_INTRO.file)) { tl.intro = DEFAULT_INTRO.file; tl.introTrim = DEFAULT_INTRO.trim; }
