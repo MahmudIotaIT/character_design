@@ -2,6 +2,15 @@
 
 A pair of flat 2D doodle stick characters, **Tiko** and **Lily**, fully rigged in SVG with 18 actions each, plus short comedy scripts that star them.
 
+## Make a reel from a script
+
+```sh
+npm install && npx playwright install chromium   # first time only
+npm run reel -- reels/scripts/the-rose-proposal.txt
+```
+
+You get a vertical MP4 for Facebook Reels and YouTube Shorts, plus a thumbnail, captions and post text, in `output/<title>/`. How to write scripts: [reels/README.md](reels/README.md). Needs macOS (for the `say` voices) and ffmpeg.
+
 ## What's inside
 
 | Path | What it is |
@@ -15,6 +24,8 @@ A pair of flat 2D doodle stick characters, **Tiko** and **Lily**, fully rigged i
 | `rigs/2d/lily.html` | **Main** interactive 2D rig for Lily |
 | `rigs/3d/tiko-3d.html` | Earlier 3D (Three.js) version of Tiko |
 | `rigs/3d/tiko-plonk-3d.html` | 3D variant: yellow "plonk" cap and tee, blue 3/4 pants, sneakers |
+| `reels/` | The reels maker: engine, scripts and docs |
+| `output/the-rose-proposal/` | Reel made by the reels maker from `reels/scripts/the-rose-proposal.txt` |
 | `archive/robot/` | The original robot character rigs the stickman rig was built from |
 | `media/tiko_2d.mp4` | Tiko showcase video, all 18 actions (~58 s, no sound) |
 | `media/lily_2d.mp4` | Lily showcase video, all 18 actions (~58 s, no sound) |

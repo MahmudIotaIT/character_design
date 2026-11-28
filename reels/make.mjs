@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Doodle Duo reels maker: script in, vertical reel out.
+//
+//   npm run reel -- reels/scripts/the-rose-proposal.txt
+//   npm run reel -- my-story.txt --stills 8      (also save 8 preview frames)
+//   npm run reel -- --timeline output/x/timeline.json   (re-render an edited timeline)
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { parseScript } from './lib/parse.mjs';
+import { plan } from './lib/plan.mjs';
+import { makeVoice, mix } from './lib/audio.mjs';
+import { renderVideo, renderStills } from './lib/render.mjs';
+
+const args = process.argv.slice(2);
+const flag = (name, def) => { const i = args.indexOf('--' + name); if (i < 0) return def; const v = args[i + 1]; args.splice(i, 2); return v; };
+const bool = name => { const i = args.indexOf('--' + name); if (i < 0) return false; args.splice(i, 1); return true; };
+
+const fps = +flag('fps', 30);
+const stills = +flag('stills', 0);
+const outRoot = flag('out', 'output');
+const timelineFile = flag('timeline', null);
+const noVideo = bool('no-video');
+const scriptFile = args[0];
+
+if (!scriptFile && !timelineFile) {
+  console.log('Usage: npm run reel -- <script.txt> [--stills N] [--out dir] [--no-video]\n       npm run reel -- --timeline output/<name>/timeline.json');
+  process.exit(1);
+}
+
+const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'reel';
+const fmt = s => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+
+let tl, dir, slug;
+if (timelineFile) {
+  tl = JSON.parse(await fs.readFile(timelineFile, 'utf8'));
+  dir = path.dirname(timelineFile);
+  slug = path.basename(dir);
+} else {
+  const script = parseScript(await fs.readFile(scriptFile, 'utf8'));
+  const name = script.title ? script.title.replace(/^[^\p{L}\p{N}]+/u, '') : path.basename(scriptFile, path.extname(scriptFile));
+  slug = slugify(name);
+  dir = path.join(outRoot, slug);
+  await fs.mkdir(path.join(dir, 'voices'), { recursive: true });
+  const lines = script.beats.filter(b => b.type === 'line');
+  if (!lines.length) { console.error('No dialogue found. Write lines like:  Boy: "Hello!"'); process.exit(1); }
+  if (script.unknownNames.length) console.log(`Cast: ${Object.entries(script.cast).map(([n, id]) => `${n} → ${id === 'tiko' ? 'Tiko' : 'Lily'}`).join(', ')}  (add "Cast: Name = boy, Name = girl" to change)`);
+  const voices = {};
+  for (const k in script.options) if (k.startsWith('voice:')) { const who = k.slice(6); const id = script.cast[who] || (/girl|lily/.test(who) ? 'lily' : 'tiko'); voices[id] = script.options[k]; }
+  const rate = +(script.options.speed || 185);
+  console.log(`🎙  Recording ${lines.length} voice lines…`);
+  const clips = [];
+  for (const [i, b] of lines.entries()) {
+    b.clipIndex = i;
+    clips.push(await makeVoice({ text: b.text, speaker: b.speaker, voices, rate, fps, file: path.join(dir, 'voices', `${String(i + 1).padStart(2, '0')}-${b.speaker}.wav`) }));
+  }
+  tl = plan(script, clips, { fps });
+  await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
+}
+
+console.log(`🎬 ${tl.title || slug}: ${tl.duration.toFixed(1)} s, ${tl.chars.map(c => c.id).join(' + ')}, ${tl.bubbles.length} lines`);
+if (tl.duration > 90) console.log('⚠️  Longer than 90 s: fine for YouTube Shorts (up to 3 min), but Facebook may not show it as a Reel.');
+
+const wav = path.join(dir, 'mix.wav');
+await mix(tl, wav);
+
+// thumbnail: a moment with a speech bubble, about 40% in
+const mid = tl.duration * .4;
+const pick = tl.bubbles.reduce((a, b) => (Math.abs(b.t0 - mid) < Math.abs(a.t0 - mid) ? b : a), tl.bubbles[0]);
+const thumbT = pick ? Math.min(pick.t1 - .1, pick.t0 + .8) : mid;
+const stillTimes = stills ? Array.from({ length: stills }, (_, i) => +(tl.duration * (i + .5) / stills).toFixed(2)) : [];
+const shots = await renderStills(tl, [thumbT, ...stillTimes]);
+await fs.writeFile(path.join(dir, 'thumbnail.jpg'), shots[0]);
+if (stills) {
+  await fs.mkdir(path.join(dir, 'stills'), { recursive: true });
+  for (let i = 0; i < stillTimes.length; i++) await fs.writeFile(path.join(dir, 'stills', `${String(i + 1).padStart(2, '0')}-${stillTimes[i]}s.jpg`), shots[i + 1]);
+}
+
+// captions for YouTube / Facebook upload
+const srt = tl.bubbles.map((b, i) => `${i + 1}\n${fmt(b.t0)} --> ${fmt(b.t1)}\n${b.text}\n`).join('\n');
+await fs.writeFile(path.join(dir, 'captions.srt'), srt);
+const title = tl.title || slug;
+await fs.writeFile(path.join(dir, 'post.txt'),
+  `TITLE\n${title}\n\nDESCRIPTION\n${title} 😂 A Doodle Duo short starring Tiko & Lily.\n\nHASHTAGS\n#shorts #reels #comedy #funny #cartoon #animation #stickman #doodleduo\n`);
+
+if (!noVideo) {
+  const mp4 = path.join(dir, `${slug}.mp4`);
+  const t0 = Date.now();
+  await renderVideo(tl, wav, mp4, (f, n) => process.stdout.write(`\r🖼  Rendering frames ${f}/${n}`));
+  process.stdout.write('\n');
+  const { size } = await fs.stat(mp4);
+  console.log(`✅ ${mp4}  (${(size / 1e6).toFixed(1)} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s to render)`);
+}
+console.log(`📁 ${dir}/  thumbnail.jpg  captions.srt  post.txt  timeline.json`);

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doodle Duo Reel Stage</title>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#fff}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Arial Rounded MT Bold","SF Pro Rounded",ui-rounded,"Kohinoor Bangla","Bangla Sangam MN",system-ui,sans-serif;color:#111}
+#world{position:absolute;left:0;top:0}
+.bubble{position:absolute;left:0;top:0;background:#fff;border:7px solid #111;border-radius:46px;padding:26px 40px 30px;max-width:700px;box-sizing:border-box;font-weight:800;line-height:1.18;text-align:center;transform-origin:var(--tx) calc(100% + 40px);white-space:pre-wrap;display:none}
+.bubble .tail{position:absolute;bottom:-44px;width:56px;height:48px;margin-left:-28px}
+.bubble.shout{border-color:#e03131;color:#c92a2a;font-weight:900;letter-spacing:.01em}
+.bubble.think{border-style:dashed}
+.title{position:absolute;top:150px;left:50%;transform:translateX(-50%) rotate(-2deg);background:#ffe066;border:7px solid #111;border-radius:999px;padding:16px 44px 20px;font-size:58px;font-weight:900;white-space:nowrap;max-width:960px;overflow:hidden;text-overflow:ellipsis}
+.endcard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(255,255,255,.82)}
+.endcard .big{font-size:170px;font-weight:900;letter-spacing:.02em;-webkit-text-stroke:0;transform:rotate(-4deg)}
+.endcard .sub{margin-top:30px;font-size:52px;font-weight:800;opacity:.8}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="world" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="ui"></div>
+</div>
+<script src="rig.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>

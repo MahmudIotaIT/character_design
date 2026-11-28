@@ -1,0 +1,12 @@
+{
+  "name": "doodle-duo",
+  "private": true,
+  "type": "module",
+  "description": "Tiko & Lily: doodle stick characters and a script-to-reel maker",
+  "scripts": {
+    "reel": "node reels/make.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.65.1"
+  }
+}
