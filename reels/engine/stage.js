@@ -34,6 +34,24 @@
 <path d="M0,${G} H1080" stroke="#111" stroke-width="7"/>
 <g stroke="#c9a06a" stroke-width="4"><path d="M0,${G + 120} H1080 M0,${G + 260} H1080"/></g>`;
     },
+    // desert rocks: the shooter stands on a big boulder, sand below, mesas far away
+    rocks(G) {
+      const S = G + 130;
+      return `<defs><linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd8a8"/><stop offset="1" stop-color="#fff4e6"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#dsky)"/>
+<g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="860" cy="330" r="70" fill="#ffd43b"/>
+<path d="M0,1250 L60,1250 L80,1150 L250,1150 L275,1250 L520,1250 L545,1190 L700,1190 L725,1250 L1080,1250 V${S} H0 Z" fill="#f4c69a"/>
+<path d="M140,1150 v100 M610,1190 v60" fill="none" stroke="#d9a273" stroke-width="5"/>
+<rect y="${S}" width="1080" height="${1920 - S}" fill="#f3d9b1" stroke="none"/>
+<path d="M0,${S} H1080" fill="none"/>
+<path d="M660,${S} v-150 m0,40 q-40,0 -40,-50 M660,${S - 110} q40,0 40,-60" fill="none" stroke="#2f9e44" stroke-width="22"/>
+<path d="M660,${S} v-150 m0,40 q-40,0 -40,-50 M660,${S - 110} q40,0 40,-60" fill="none" stroke="#69db7c" stroke-width="12"/>
+<path d="M-30,${G + 250} L-30,${G + 30} Q0,${G - 20} 80,${G - 2} L400,${G - 2} Q470,${G} 500,${G + 60} L540,${G + 250} Z" fill="#c9a27e"/>
+<path d="M60,${G + 50} l40,30 l-10,40 M330,${G + 40} l-30,40 l20,30 M450,${G + 70} l-20,50" fill="none" stroke="#9c7a5b" stroke-width="5"/>
+</g>
+<g stroke="#c9a57a" stroke-width="4" fill="none"><path d="M760,${G + 180} q10,-8 20,0 M900,${G + 210} q10,-8 20,0"/></g>`;
+    },
     plain(G) {
       return `<rect width="1080" height="1920" fill="#ffffff"/><path d="M0,${G} H1080" stroke="#111" stroke-width="7"/>`;
     }
@@ -45,7 +63,16 @@
 <path d="M10,-10 C30,-14 58,-6 74,-2 C50,4 28,2 8,-2 Z"/>
 <path d="M-6,-14 C-6,-44 4,-54 14,-64 C16,-46 12,-28 7,-14 Z"/>
 <ellipse cx="0" cy="-8" rx="20" ry="12"/><path d="M14,-64 l6,-6" stroke-width="7"/></g>`;
-  let items = [];
+  // a glass bottle on a rock column (the target)
+  const BOTTLE = `<g stroke="#111" stroke-width="6" stroke-linejoin="round">
+<path class="pillar" d="M-70,0 Q-80,200 -95,900 L95,900 Q80,200 70,0 Q35,-14 0,-10 Q-40,-14 -70,0 Z" fill="#c9a27e"/>
+<path d="M-40,120 l25,30 l-8,40 M30,260 l-20,40 M-20,420 l30,30" fill="none" stroke="#9c7a5b" stroke-width="5"/>
+<g transform="scale(1.5)"><g class="glass"><path d="M-22,-10 L-22,-80 Q-22,-96 -10,-104 L-10,-132 L10,-132 L10,-104 Q22,-96 22,-80 L22,-10 Z" fill="#69db7c" fill-opacity=".9"/>
+<rect x="-12" y="-146" width="24" height="16" rx="4" fill="#a0522d"/>
+<path d="M-12,-78 L-12,-24" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></g>
+<g class="shards"></g></g></g>`;
+  const SHARD = 'M0,-14 L10,6 L-8,10 Z';
+  let items = [], fx = [], cards = [], cardEl;
   let TL, chars = [], bubbles = [], titleEl, endEl, hookEl, karaEl, chunks = [], chunkOn = -1;
   // karaoke highlight colour per speaker (shouted lines go red)
   const HILITE = { plonk: '#ffd43b', lily: '#ff8cc6' };
@@ -82,7 +109,31 @@
       wrap.appendChild(rig.g);
       return { def: c, rig, wrap, puffs, state: {} };
     });
-    items = (tl.items || []).map(it => { const g = svg('g', { opacity: 0 }); g.innerHTML = it.kind === 'banana' ? BANANA : ''; return { def: it, g }; });
+    items = (tl.items || []).map(it => {
+      const g = svg('g', { opacity: 0 });
+      g.innerHTML = it.kind === 'banana' ? BANANA : it.kind === 'bottle' ? BOTTLE : '';
+      const shards = [];
+      if (it.kind === 'bottle') for (let i = 0; i < 10; i++) {
+        const e = document.createElementNS(NS, 'path');
+        e.setAttribute('d', SHARD); e.setAttribute('fill', i % 3 ? '#69db7c' : '#b2f2bb'); e.setAttribute('stroke-width', 4);
+        g.querySelector('.shards').appendChild(e); shards.push(e);
+      }
+      return { def: it, g, shards };
+    });
+    fx = (tl.fx || []).map(f => {
+      if (f.kind === 'tracer') {
+        const g = svg('g', { opacity: 0, 'stroke-linecap': 'round' });
+        g.innerHTML = '<line stroke="#111" stroke-width="16"/><line stroke="#fff" stroke-width="8"/>';
+        return { def: f, g };
+      }
+      const g = svg('g', { opacity: 0, stroke: '#111', 'stroke-width': 5, fill: '#f8eadb' });
+      g.innerHTML = '<circle r="26"/><circle r="20" cx="30" cy="-12"/><circle r="18" cx="-30" cy="-8"/><circle r="14" cx="6" cy="-34"/>' +
+        '<path d="M0,0 l-60,-40 M0,0 l55,-50 M0,0 l-20,-70" stroke="#9c7a5b" stroke-width="6" stroke-dasharray="10 14" fill="none"/>';
+      return { def: f, g };
+    });
+    cards = tl.cards || [];
+    cardEl = null;
+    if (cards.length) { cardEl = document.createElement('div'); cardEl.className = 'hook'; ui.appendChild(cardEl); }
     bubbles = tl.bubbles.map(b => {
       const el = document.createElement('div');
       el.className = 'bubble' + (b.style ? ' ' + b.style : '');
@@ -181,13 +232,58 @@
     });
 
     // ground items: the banana peel lies there, then shoots off when someone slips on it
-    items.forEach(({ def: d, g }) => {
+    items.forEach(({ def: d, g, shards }) => {
       if (t < d.t0) { g.setAttribute('opacity', 0); return; }
+      if (d.kind === 'bottle') {
+        g.setAttribute('opacity', 1);
+        g.setAttribute('transform', `translate(${d.x},${d.y + 112})`);
+        const hit = d.hitAt !== null && t >= d.hitAt, k = hit ? t - d.hitAt : 0;
+        g.querySelector('.glass').style.display = hit ? 'none' : '';
+        // glass flies everywhere and falls
+        shards.forEach((e, i) => {
+          if (!hit || k > 1.1) { e.setAttribute('opacity', 0); return; }
+          const a = -Math.PI * (.1 + .8 * i / 9), v = 520 + 260 * ((i * 37) % 10) / 10;
+          const x = Math.cos(a) * v * k, y = -90 + Math.sin(a) * v * k + 1400 * k * k;
+          e.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(i * 70 + k * 720).toFixed(1)}) scale(${(1.2 + (i % 3) * .4).toFixed(2)})`);
+          e.setAttribute('opacity', (1 - Math.max(0, k - .7) / .4).toFixed(2));
+        });
+        return;
+      }
       const k = clamp((t - d.hit) / .7, 0, 1);
       const x = d.x + d.dir * 420 * k, y = G - 6 - 380 * Math.sin(k * Math.PI * .85);
       g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(d.dir * 540 * k).toFixed(1)}) scale(1.25)`);
       g.setAttribute('opacity', (t < d.hit ? 1 : 1 - k).toFixed(2));
     });
+
+    // dust puffs where a bullet lands
+    fx.forEach(({ def: f, g }) => {
+      if (f.kind === 'tracer') {
+        // a bright streak racing from the barrel to where the bullet lands
+        const k = (t - f.t) / .16;
+        if (k < 0 || k > 1.4) { g.setAttribute('opacity', 0); return; }
+        const a = Math.max(0, k - .4), b = Math.min(1, k);
+        const P = u => [f.x0 + (f.x1 - f.x0) * u, f.y0 + (f.y1 - f.y0) * u];
+        const [x1, y1] = P(a), [x2, y2] = P(b);
+        for (const l of g.children) { l.setAttribute('x1', x1.toFixed(1)); l.setAttribute('y1', y1.toFixed(1)); l.setAttribute('x2', x2.toFixed(1)); l.setAttribute('y2', y2.toFixed(1)); }
+        g.setAttribute('opacity', '1');
+        return;
+      }
+      const k = (t - f.t) / .7;
+      if (k < 0 || k > 1) { g.setAttribute('opacity', 0); return; }
+      g.setAttribute('transform', `translate(${f.x},${f.y}) scale(${(.5 + 1.1 * Math.sqrt(k)).toFixed(3)})`);
+      g.setAttribute('opacity', (1 - k).toFixed(2));
+    });
+    // text cards (questions for the viewer, MISS / HIT)
+    const card = cards.find(c => t >= c.t0 && t < c.t1);
+    if (cardEl) {
+      cardEl.style.display = card ? 'block' : 'none';
+      if (card) {
+        if (cardEl.textContent !== card.text) cardEl.textContent = card.text;
+        const k = clamp((t - card.t0) / .25, 0, 1), out = clamp((card.t1 - t) / .15, 0, 1);
+        cardEl.style.opacity = out.toFixed(2);
+        cardEl.style.transform = `translateX(-50%) rotate(${(-2 + Math.sin(t * 9) * 1.2).toFixed(2)}deg) scale(${(k < 1 ? .6 + .4 * backOut(k) : 1).toFixed(3)})`;
+      }
+    }
 
     if (karaEl) {
       // karaoke captions replace the speech bubbles
@@ -236,7 +332,8 @@
         hookEl.style.transform = `translateX(-50%) rotate(${(-2 + Math.sin(t * 9) * 1.2).toFixed(2)}deg) scale(${(k < 1 ? .75 + .25 * backOut(k) : 1 + .03 * Math.sin(t * 12)).toFixed(3)})`;
       }
     }
-    if (titleEl) titleEl.style.display = hookOn ? 'none' : 'block';
+    if (titleEl) titleEl.style.display = hookOn || (cardEl && cards.some(c => t >= c.t0 && t < c.t1)) ? 'none' : 'block';
+    if (hookOn && cardEl) cardEl.style.display = 'none';
 
     if (endEl) {
       const on = TL.endAt !== undefined && t >= TL.endAt;

@@ -7,11 +7,13 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, dizzy: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0, steam: 0 };
+  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, dizzy: 0, flash: 0, smoke: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0, steam: 0 };
   const FACE_KEYS = ['eyeOpen', 'happy', 'closed', 'pupX', 'pupY', 'smile', 'mouthOpen', 'mouthW', 'blush', 'tear', 'sweat', 'bang', 'quest', 'faceX', 'faceY', 'hearts', 'zzz'];
   const ARM_KEYS = ['lSh', 'lEl', 'rSh', 'rEl', 'propBehind', 'propL'];
 
   const sitBase = t => ({ y: 122, lHip: 60 + 3 * sin(t * 3), rHip: 60 - 3 * sin(t * 3), lKnee: 25, rKnee: 25, lSh: 38, lEl: -18, rSh: 38, rEl: -18, shadow: 1.5 });
+  // both arms straight out in front, squinting down the sights, a tiny nervous wobble
+  const aim = t => ({ rSh: 104, rEl: -4, lSh: 98, lEl: -12, headR: -4, eyeOpen: .55, pupX: 4, smile: .15, mouthW: .55, x: .8 * sin(t * 21), sy: 1 + .006 * sin(t * 2), rot: -1 + .5 * sin(t * 1.7) });
   const kneel = t => ({ y: 60, lHip: 70 + sin(t * 2), lKnee: -70, rHip: 4, rKnee: 85, shadow: 1.3, lSh: 20, rSh: 20, sy: 1 + .008 * sin(t * 2.2), headR: 2 * sin(t * 1.1) });
 
   const A = {
@@ -49,6 +51,9 @@
     sigh: t => ({ closed: 1, smile: -.2, mouthW: .6, headY: 5, lSh: 8, rSh: 8, sy: 1 - .02 * sin(min(1, t) * PI) }),
     shout: t => ({ lSh: 120, lEl: 20, rSh: 120, rEl: 20, mouthOpen: .9, eyeOpen: 1.25, headR: -4, y: -6 * abs(sin(t * 8)) }),
     shy: t => ({ lSh: 22, lEl: -118, rSh: 22, rEl: -118, happy: 1, blush: 1, headR: -8 + 2 * sin(t * 2), rot: -2 * sin(t * 2), x: 3 * sin(t * 2) }),
+    aim,
+    // bang: arms kick up, muzzle flash, a puff of smoke from the barrel
+    shoot: t => { const k = Math.exp(-t * 9); return Object.assign(aim(t), { rSh: 104 + 34 * k, lSh: 98 + 30 * k, rEl: -4 - 10 * k, x: -10 * k, rot: -4 * k, flash: t < .09 ? 1 : 0, smoke: t > .08 && t < 1.2 ? min(1, (1.2 - t) / .4) : 0, eyeOpen: .5 + .8 * k, mouthOpen: .3 * k }); },
     // physical comedy
     // slips (banana peel): feet fly up, arms flail, lands on the bottom, sits there seeing stars
     slip: t => {
@@ -115,7 +120,13 @@
     '<path d="M0,22 C-12,14 -22,16 -26,8 C-14,4 -4,10 0,22 Z" fill="#69db7c" stroke-width="3"/>' +
     '<path d="M-17,-46 C-22,-66 -6,-74 0,-63 C6,-74 22,-66 17,-46 C13,-33 -13,-33 -17,-46 Z" fill="#e03131" stroke-width="4"/>' +
     '<path d="M-7,-52 C-3,-59 6,-57 4,-48" stroke-width="3"/></g>';
-  const PROPS = { rose: ROSE };
+  // pistol drawn pointing right with the grip at the hand; it turns with the forearm (see draw)
+  const PISTOL = '<g class="pistolRot"><g stroke-width="5" fill="#495057">' +
+    '<path d="M-12,-30 H58 V-12 H-12 Z"/><path d="M-8,-12 H10 L4,26 H-14 Z"/><path d="M10,-12 Q18,4 4,6" fill="none"/>' +
+    '<path d="M-4,-25 H50" stroke="#adb5bd" stroke-width="3" fill="none"/></g>' +
+    '<path class="flash" d="M62,-21 L84,-38 L80,-25 L106,-21 L80,-16 L84,-3 Z" fill="#ffd43b" stroke="#f08c00" stroke-width="4" opacity="0"/>' +
+    '<g class="smoke" opacity="0" stroke="#adb5bd" stroke-width="3" fill="#f1f3f5"><circle cx="70" cy="-34" r="8"/><circle cx="80" cy="-50" r="11"/><circle cx="74" cy="-70" r="7"/></g></g>';
+  const PROPS = { rose: ROSE, pistol: PISTOL };
 
   function template(kind, id) {
     const plonk = kind !== 'lily';
@@ -265,6 +276,19 @@ ${arm('armL')}${arm('armR')}
         const [hx, hy] = V ? (left ? hand(404, -1, p.lSh - 14, p.lEl) : hand(404, -1, p.rSh - 14, p.rEl))
           : (left ? hand(368, 1, p.lSh, p.lEl) : hand(432, -1, p.rSh, p.rEl));
         const tf = `translate(${hx.toFixed(1)},${hy.toFixed(1)})`;
+        if (prop === 'pistol') {
+          // point along the forearm
+          const phi = V ? -(left ? p.lSh - 14 + p.lEl : p.rSh - 14 + p.rEl) : (left ? p.lSh + p.lEl : -(p.rSh + p.rEl));
+          for (const host of [el.propF, el.propB]) {
+            const r = host.querySelector('.pistolRot');
+            if (!r) continue;
+            r.setAttribute('transform', `rotate(${(phi + 90).toFixed(1)})`);
+            r.querySelector('.flash').setAttribute('opacity', p.flash.toFixed(2));
+            const sm = r.querySelector('.smoke');
+            sm.setAttribute('opacity', p.smoke.toFixed(2));
+            sm.setAttribute('transform', `translate(${(6 * (1 - p.smoke)).toFixed(1)},${(-14 * (1 - p.smoke)).toFixed(1)})`);
+          }
+        }
         const behind = p.propBehind > .5 || (V && left);
         el.propF.setAttribute('transform', tf); el.propB.setAttribute('transform', tf);
         el.propF.style.display = behind ? 'none' : ''; el.propB.style.display = behind ? '' : 'none';

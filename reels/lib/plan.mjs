@@ -4,13 +4,15 @@ import { mentions } from './parse.mjs';
 // Characters are drawn big (zoomed in) so faces read on a phone.
 const W = 1080, H = 1920, GROUND = 1700, SCALE = 1.9;
 const FREEZE_FACE = { eyeOpen: 1.35, smile: 0, mouthW: .35, mouthOpen: 0, sweat: 1, happy: 0, closed: 0, hearts: 0, blush: .2 };
-const KEEP = new Set(['kneel', 'propose', 'offer', 'sit', 'sleep', 'sneak', 'nervous', 'clutch', 'fold', 'hips', 'angry', 'sad', 'shy', 'eyeroll', 'dazed']);
+const KEEP = new Set(['aim', 'kneel', 'propose', 'offer', 'sit', 'sleep', 'sneak', 'nervous', 'clutch', 'fold', 'hips', 'angry', 'sad', 'shy', 'eyeroll', 'dazed']);
 
 // Stage-direction vocabulary. First match per clause wins.
 const RULES = [
   // physical comedy first, so "walks into a wall" is a bump and "falls for her" is not a fall
   { re: /\b(walks?|walked|runs?|ran|bumps?|bumped|crash\w*|slams?|smash\w*) into (a|the|his|her) (wall|door|pole|tree|glass|window|lamp|post|sign)\b|\bbump\w*|\bbonks?\b|\bhits? (his|her) head\b/, kind: 'moment', action: 'bump', dur: 1.5 },
   { re: /\bslip\w*|\bskid\w*/, kind: 'fall', dur: 1.6 },
+  { re: /\bshoots?\b|\bshooting\b|\bfires?\b|\bpulls? the trigger\b/, kind: 'shoot', dur: 1.0 },
+  { re: /\baims?\b|\baiming\b|\btakes? aim\b/, kind: 'pose', action: 'aim', dur: .9 },
   { re: /\b(falls?|fell)\b(?! (for|asleep|in love))|\bfalls? (down|over)\b|\bcollaps\w*|\btumbl\w*|\bfaints?\b/, kind: 'fall', dur: 1.6 },
   { re: /\btrip(s|ped|ping)?\b|\bstumbl\w*/, kind: 'moment', action: 'trip', dur: 1.3 },
   { re: /\b(run|runs|running|ran|dash\w*|sprint\w*|rush\w*)\b.*\b(away|off|out)\b|\bflees?\b|\bescapes?\b|\bpalay\w*/, kind: 'exit', action: 'run', speed: 750, sfx: 'whoosh' },
@@ -46,7 +48,7 @@ const RULES = [
   { re: /\bwak(e|es|ing) up\b|\bstretch\w*|\byawn\w*/, kind: 'moment', action: 'stretch', dur: 2 },
   { re: /\bwalks?\b|\bwalking\b|\bpaces?\b/, kind: 'moment', action: 'walk', dur: 2 }
 ];
-const PROP_WORDS = { rose: /\b(rose|flower|bouquet)s?\b/ };
+const PROP_WORDS = { rose: /\b(rose|flower|bouquet)s?\b/, pistol: /\b(pistol|gun|revolver)s?\b/ };
 
 // Small reactions so nobody stands there blank: blushing at sweet talk, gulping at money talk,
 // a jump at shouting, a sad face at insults. Each one comes with its own sound.
@@ -67,7 +69,7 @@ export function moodOf(text) {
 // How the speaker looks while saying a line
 const SPEAK_FACE = { hurt: { smile: -.5, eyeOpen: .75, mouthW: .75 }, blush: { blush: .9 }, awkward: { eyeOpen: .85 } };
 // Sounds for moves written in the directions
-const ACTION_SFX = { slip: 'slip', bump: 'bonk', trip: 'whistle', surprised: 'boing', jump: 'boing', angry: 'grumble', sad: 'sad', love: 'sparkle', shy: 'sparkle', propose: 'sparkle', nervous: 'gulp', sneak: 'gulp', eyeroll: 'whistle' };
+const ACTION_SFX = { aim: 'click', slip: 'slip', bump: 'bonk', trip: 'whistle', surprised: 'boing', jump: 'boing', angry: 'grumble', sad: 'sad', love: 'sparkle', shy: 'sparkle', propose: 'sparkle', nervous: 'gulp', sneak: 'gulp', eyeroll: 'whistle' };
 const NO_REACT = new Set(['angry', 'sad', 'sleep', 'sit']);
 
 const splitSentences = t => t.split(/(?<=[.!?;])\s+|\s*[.!?;]+$/).map(s => s.trim()).filter(Boolean);
@@ -78,7 +80,9 @@ export function plan(script, clips, opts = {}) {
     .filter(id => id === 'plonk' || id === 'lily');
   if (!ids.length) ids.push('plonk');
   ids.sort((a, b) => (a === 'plonk' ? -1 : 1) - (b === 'plonk' ? -1 : 1));
-  const MARK = ids.length === 1 ? { [ids[0]]: 540 } : { plonk: 295, lily: 775 };
+  // A bottle to shoot at stands on a rock on the right; the shooter stands on the left.
+  const hasTarget = script.beats.some(b => /\bbottle\b/i.test(b.text || ''));
+  const MARK = ids.length === 1 ? { [ids[0]]: hasTarget ? 230 : 540 } : { plonk: 295, lily: 775 };
   const SIDE = id => (MARK[id] < 540 ? -1 : MARK[id] > 540 ? 1 : -1);
   const OFF = id => (SIDE(id) < 0 ? -430 : W + 430);
   // Fast start (default): whoever is in the opening scene is already standing there, so the first line comes at once.
@@ -132,6 +136,11 @@ export function plan(script, clips, opts = {}) {
 
   const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), view: (script.options.view || 'side').toLowerCase(), lines: [], bubbles: [], sfx: [] };
   out.items = [];
+  out.fx = [];
+  out.cards = [];
+  // the bottle sits at the height of the gun barrel when aiming
+  const target = hasTarget ? { kind: 'bottle', target: true, x: 935, y: +(GROUND - (668 - 343) * SCALE).toFixed(1), t0: 0, hitAt: null } : null;
+  if (target) out.items.push(target);
   let bananaAt = null;   // when a banana peel is first mentioned (it lies on the ground from then on)
   let T = fast ? 0 : .5, started = false, lastSpeaker = ids[0], spoke = false;
 
@@ -197,6 +206,35 @@ export function plan(script, clips, opts = {}) {
               bananaAt = null;
             }
             d = r.dur * slow;
+          } else if (r.kind === 'shoot') {
+            // bang! what happens depends on the sentence: hits / ricochets / (otherwise) misses
+            const facing = target ? Math.sign(target.x - c.x) || 1 : (partner(c) ? Math.sign(partner(c).x - c.x) || 1 : 1);
+            push(c, t, { action: 'shoot', facing, blend: .05 });
+            // holds the aim a moment, then lowers the gun (and faces the camera again if alone)
+            push(c, t + .9, { action: 'aim', facing, blend: .3 });
+            c.state = { action: 'idle' };
+            push(c, t + 1.6, { action: 'idle', blend: .4 });
+            out.sfx.push({ t: +t.toFixed(3), type: 'bang' });
+            const whole = sen.toLowerCase(), at = t + .08;
+            const tx = target ? target.x : c.x + facing * 600, ty = target ? target.y : GROUND - 600;
+            // muzzle of the pistol when aiming (rig point ~ (630, 343))
+            const mx = +(c.x + facing * 230 * SCALE).toFixed(1), my = +(GROUND - (668 - 343) * SCALE).toFixed(1);
+            const tracer = (x1, y1) => out.fx.push({ kind: 'tracer', x0: mx, y0: my, x1, y1, t: +t.toFixed(3) });
+            if (/\b(hits?|shatter\w*|breaks?|smash\w*|bullseye|nails? it)\b/.test(whole) && target && target.hitAt === null) {
+              target.hitAt = +at.toFixed(3);
+              tracer(tx, ty);
+              out.sfx.push({ t: +at.toFixed(3), type: 'shatter' });
+            } else if (/ricochet|bounces? (back|off)/.test(whole)) {
+              tracer(tx - 25, ty + 170);
+              out.fx.push({ kind: 'puff', x: tx - 25, y: ty + 170, t: +at.toFixed(3) });
+              out.fx.push({ kind: 'puff', x: +(c.x + facing * 70).toFixed(1), y: GROUND - 12, t: +(t + .4).toFixed(3) });
+              out.sfx.push({ t: +(t + .1).toFixed(3), type: 'ricochet' }, { t: +(t + .4).toFixed(3), type: 'ping' });
+            } else {
+              tracer(tx - 20, ty + 190);
+              out.fx.push({ kind: 'puff', x: tx - 20, y: ty + 190, t: +at.toFixed(3) });
+              out.sfx.push({ t: +(t + .1).toFixed(3), type: 'ping' });
+            }
+            d = r.dur;
           } else if (r.kind === 'freeze') {
             const s = lastSeg(c);
             const holdAt = s.hold ? s.holdAt : +(t - s.t0).toFixed(3);
@@ -216,10 +254,14 @@ export function plan(script, clips, opts = {}) {
               push(c, t + d1, { action: 'bump', facing: away, blend: .1 });
               push(c, t + d1 + d, Object.assign({}, c.state, { blend: .35 }));
               d += d1;
+            } else if (action === 'aim') {
+              const facing = target ? Math.sign(target.x - c.x) || 1 : (partner(c) ? Math.sign(partner(c).x - c.x) || 1 : 1);
+              setState(c, t, { action, facing }, { blend: .35 * slow });
             } else if (r.kind === 'pose') setState(c, t, { action }, { blend: .35 * slow });
             // being offered something (a rose!) makes the other one happy
             if (/^(offer|propose)/.test(action)) react(partner(c), 'smitten', t + .5);
-            else if (action !== 'bump') { push(c, t, { action, blend: .3 }); push(c, t + d, Object.assign({}, c.state, { blend: .35 })); }
+            // a "moment" plays once and goes back to whatever they were doing
+            if (r.kind === 'moment' && action !== 'bump') { push(c, t, { action, blend: .3 }); push(c, t + d, Object.assign({}, c.state, { blend: .35 })); }
           }
           longest = Math.max(longest, d);
         }
@@ -236,6 +278,14 @@ export function plan(script, clips, opts = {}) {
     if (b.type === 'scene') { if (started && spoke) T += .3; continue; }
     started = true;
     if (/banana/i.test(b.text) && bananaAt === null) bananaAt = Math.max(0, T);
+    if (b.type === 'card') {
+      // a text card holds the story for a moment; longer if it asks the viewer something
+      const hold = /👇|comment|guess/i.test(b.text) ? 2.4 : 1.3;
+      out.cards.push({ t0: +T.toFixed(3), t1: +(T + hold + .5).toFixed(3), text: b.text });
+      out.sfx.push({ t: +T.toFixed(3), type: 'pop' });
+      T += hold;
+      continue;
+    }
     if (b.type === 'dir') { subj = applyDirection(b.text, subj); if (spoke || !fast) T += .15; continue; }
     spoke = true;
     // dialogue

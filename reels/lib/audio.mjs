@@ -215,6 +215,33 @@ function sfx(out, type, t) {
     // bump: wooden bonk with a little ring
     sweep(out, t, .25, x => 620 - 300 * x, x => Math.exp(-x * 22) * .4, [1, .45, .2]);
     tone(out, t + .05, 1760, .5, .05, 7, [1]);
+  } else if (type === 'bang') {
+    // cartoon gunshot: sharp crack + low boom
+    let seed = 3, lp = 0; const n = Math.floor(.45 * SR);
+    for (let i = 0; i < n && s0 + i < out.length; i++) {
+      seed = (seed * 16807) % 2147483647; const w = seed / 2147483647 * 2 - 1, x = i / SR;
+      lp += (w - lp) * (x < .02 ? .9 : .12);
+      out[s0 + i] += lp * Math.exp(-x * 13) * .75;
+    }
+    sweep(out, t, .3, x => 75 - 60 * x, x => Math.exp(-x * 10) * .6, [1, .5]);
+  } else if (type === 'ping') {
+    // bullet hits rock
+    tone(out, t, 2400, .5, .12, 11, [1, .2]); tone(out, t, 3600, .3, .05, 16, [1]);
+  } else if (type === 'ricochet') {
+    // "pyeeoww"
+    sweep(out, t, .55, x => 3200 - 3000 * x + 120 * Math.sin(x * 90), x => Math.min(1, x / .01) * Math.exp(-x * 3.5) * .12, [1, .15]);
+  } else if (type === 'shatter') {
+    // glass: bright crash + tinkles
+    let seed = 9, hp = 0, prev = 0; const n = Math.floor(.5 * SR);
+    for (let i = 0; i < n && s0 + i < out.length; i++) {
+      seed = (seed * 16807) % 2147483647; const w = seed / 2147483647 * 2 - 1;
+      hp = .7 * (hp + w - prev); prev = w;
+      out[s0 + i] += hp * Math.exp(-i / SR * 9) * .4;
+    }
+    [3520, 4186, 2794, 4699, 3136, 3951, 2637].forEach((f, i) => tone(out, t + .03 + i * .045 + (i % 2) * .02, f, .35, .07, 12, [1]));
+  } else if (type === 'click') {
+    // getting ready: the gun clicks
+    tone(out, t, 1900, .03, .3, 120, [1, .5]); tone(out, t + .07, 1400, .03, .25, 120, [1, .5]);
   } else if (type === 'whistle') {
     // eye-roll: slide whistle going up and over
     sweep(out, t, .45, x => 700 + 900 * Math.sin(Math.PI * x / .45), x => Math.min(1, x / .03, (.45 - x) / .06) * .08, [1, .1]);

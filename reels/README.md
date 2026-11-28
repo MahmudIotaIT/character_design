@@ -51,6 +51,7 @@ THE END.
 
 - **Dialogue**: `Name: text`. Quotes are optional. Add `(shouting)` for a red shout bubble.
 - **Directions**: any other line. The words in it pick the moves (see below).
+- **Text cards**: `Text: SHOT 1 🎯 Hit or miss?` shows a big card at the top and holds the story for a moment (longer when it asks the viewer to comment or guess). Good for asking viewers questions and for results like `Text: MISS ❌`.
 - **Who is who**: `Boy`, `Plonk`, `he` → Plonk. `Girl`, `Lily`, `she` → Lily. Using your own names? Add `Cast: Rahim = boy, Mina = girl`.
 - **Timing comes from the voices**, so `Scene 1 (0–7 sec)` and `Duration:` lines are fine to keep but are ignored.
 
@@ -58,7 +59,7 @@ THE END.
 
 | Line | Values |
 |---|---|
-| `Background:` | `park` (default), `room`, `plain` |
+| `Background:` | `park` (default), `room`, `rocks` (desert: the shooter stands on a boulder), `plain` |
 | `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
 | `Captions:` | `karaoke` (default): big word-by-word captions in the middle of the screen, the word being said lights up (yellow for Plonk, pink for Lily, red when shouting); no speech bubbles. `bubbles`: the old speech bubbles |
 | `Intro:` | A clip that opens the reel. Default: the "Women... hahaha" meme (`meems/Womenmemetemplate.mp4`, 0.4–3.6 s) with the `Hook:` text over it. `Intro: none` for no intro, or give another clip (`Intro Trim: 1-4` to cut it) |
@@ -105,6 +106,8 @@ If there is no internet (or Microsoft changes the service; edge-tts is not an of
 
 | You write | They do |
 |---|---|
+| aims (at the bottle) | Both arms out, squinting, facing the target. A click |
+| shoots / fires … misses · … the bullet ricochets back · … hits the bottle | Bang with muzzle flash, smoke and a bullet streak. Misses kick up dust on the rock, a ricochet comes back and lands at their feet, a hit shatters the bottle. Mention a bottle anywhere and it stands on a rock on the right; mention a pistol/gun and they hold one |
 | slips, slips on a banana peel, skids, falls, falls down, collapses, faints | Feet fly up, lands on the bottom with a thud, sits there seeing stars until "gets up". If a banana peel is mentioned it lies on the ground and shoots off when they slip |
 | bumps into the tree/wall/door, walks into a wall, bonks, hits his head | Turns away, takes a few steps, BONK, bounces back with stars and a "!" |
 | trips, stumbles | Lurches forward, arms windmilling |

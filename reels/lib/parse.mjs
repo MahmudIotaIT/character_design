@@ -60,6 +60,8 @@ export function parseScript(text) {
     }
     if ((m = h.match(/^([a-z]+)\s*:/i)) && IGNORE_KEYS.includes(m[1].toLowerCase())) continue;
     if (/^scene\b/i.test(h) || /^দৃশ্য/.test(h)) { out.beats.push({ type: 'scene' }); continue; }
+    // on-screen text card, e.g.  Text: SHOT 1 🎯 Hit or miss?
+    if ((m = s.match(/^(text|card|screen)\s*:\s*(.+)$/i))) { out.beats.push({ type: 'card', text: stripQuotes(m[2]) }); continue; }
     if (/^(the\s+end|শেষ)\s*[.!]*$/i.test(h)) { out.endText = h.replace(/[.!]+$/, '').toUpperCase(); continue; }
     // Dialogue: Name (paren): text
     m = s.match(/^([\p{L}\p{M}][\p{L}\p{M}.'\- ]{0,28}?)\s*(?:\(([^)]*)\))?\s*[:：]\s*(.+)$/u);
