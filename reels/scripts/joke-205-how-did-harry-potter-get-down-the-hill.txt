@@ -2,6 +2,7 @@
 # Joke #205 (Pun) from JokeAPI, https://v2.jokeapi.dev
 Background: room
 Hook: Worst joke EVER 😭
+Follow: Follow for more bad jokes 😎
 End: none
 
 Scene 1

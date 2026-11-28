@@ -6,6 +6,7 @@
 //   npm run joke -- --render          write it and render the reel
 //   npm run joke -- --count 7         write 7 scripts (a week)
 //   npm run joke -- --category Programming     (Misc, Pun, Programming, Spooky, Christmas; default Misc,Pun)
+//   npm run joke -- --no-meme         (no Women meme at the start and end, to test without it)
 //   npm run joke -- --outro <clip>    (also play a clip at the end; the Women meme already opens every reel)
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -23,6 +24,7 @@ const count = Math.max(1, +flag('count', 1) || 1);
 const category = flag('category', 'Misc,Pun');
 const outro = flag('outro', null);
 const render = bool('render');
+const noMeme = bool('no-meme');
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clean = s => s.replace(/\s+/g, ' ').replace(/"/g, "'").trim();
@@ -68,7 +70,9 @@ function makeScript(joke, episode) {
       `# Joke #${joke.id} (${joke.category}) from JokeAPI, https://v2.jokeapi.dev`,
       `Background: ${pick(['park', 'park', 'room'])}`,
       `Hook: ${pick([`Worst joke EVER 😭`, `Wait for ${listenerName}'s face 💀`, `${tellerName} thinks this is funny 😭`, `Rate this joke 1-10 👇`])}`,
+      `Follow: Follow for more bad jokes ${plonkTells ? '😎' : '😏'}`,
       ...(outro ? [`Outro: ${outro}`] : []),
+      ...(noMeme ? ['Meme: off'] : []),
       '',
       'Scene 1',
       `${T} walks in.`,

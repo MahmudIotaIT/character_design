@@ -7,7 +7,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScript } from './lib/parse.mjs';
+import { parseScript, mentions } from './lib/parse.mjs';
 import { plan } from './lib/plan.mjs';
 import { makeVoice, mix } from './lib/audio.mjs';
 import { renderVideo, renderStills, renderHookPng } from './lib/render.mjs';
@@ -20,6 +20,29 @@ const DEFAULT_INTRO = { file: path.join(ROOT, 'meems', 'Womenmemetemplate.mp4'),
 const parseTrim = s => { const m = (s || '').match(/([\d.]+)\s*[-–to]+\s*([\d.]+)/); return m ? [+m[1], +m[2]] : undefined; };
 const exists = f => fs.access(f).then(() => true, () => false);
 
+// A last line asking people to follow, said by whoever is still there at the end (the one who ran off doesn't say it).
+// "Follow: none" turns it off, "Follow: <text>" sets the words.
+const FOLLOW = {
+  lily: ["Follow if you're on my side 😤", "Follow for Plonk's next fail 🙄"],
+  plonk: ['Follow for my next big plan 😎', 'Follow... I need the support 😭']
+};
+function followBeat(script) {
+  const opt = script.options.follow;
+  if (opt && /^(none|off|no)$/i.test(opt)) return null;
+  const cast = script.used.length ? script.used : ['lily'];
+  let gone = null;
+  for (const b of script.beats) {
+    if (b.type === 'dir' && /\b(runs?|ran|walks?|walked|storms?|goes|went)\b.*\b(away|off|out)\b|\bflees?\b|\bleaves\b|\bexits?\b/i.test(b.text)) {
+      const who = mentions(b.text, script.cast)[0];
+      if (who === 'plonk' || who === 'lily') gone = who;
+    }
+  }
+  let speaker = cast.length === 1 ? cast[0] : gone === 'lily' ? 'plonk' : 'lily';
+  const lines = FOLLOW[speaker];
+  const text = opt && !/^(on|yes|true|1)$/i.test(opt) ? opt : lines[(script.title || '').length % lines.length];
+  return { type: 'line', speaker, name: speaker === 'lily' ? 'Lily' : 'Plonk', paren: '', text, cta: true };
+}
+
 const args = process.argv.slice(2);
 const flag = (name, def) => { const i = args.indexOf('--' + name); if (i < 0) return def; const v = args[i + 1]; args.splice(i, 2); return v; };
 const bool = name => { const i = args.indexOf('--' + name); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -29,6 +52,7 @@ const stills = +flag('stills', 0);
 const outRoot = flag('out', 'output');
 const timelineFile = flag('timeline', null);
 const noVideo = bool('no-video');
+const noMemeFlag = bool('no-meme');
 const scriptFile = args[0];
 
 if (!scriptFile && !timelineFile) {
@@ -46,6 +70,10 @@ if (timelineFile) {
   slug = path.basename(dir);
 } else {
   const script = parseScript(await fs.readFile(scriptFile, 'utf8'));
+  const cta = followBeat(script);
+  if (cta) script.beats.push(cta);
+  // "Meme: off" (or --no-meme) leaves out the default meme at the start and end, e.g. to compare reels with and without it
+  const noMeme = noMemeFlag || /^(off|no|none)$/i.test(script.options.meme || '');
   const name = script.title ? script.title.replace(/^[^\p{L}\p{N}]+/u, '') : path.basename(scriptFile, path.extname(scriptFile));
   slug = slugify(name);
   dir = path.join(outRoot, slug);
@@ -71,10 +99,10 @@ if (timelineFile) {
   tl.outro = resolveMedia(script.options.outro, scriptFile) || undefined;
   if (tl.outro) tl.outroTrim = parseTrim(script.options['outro trim']);
   // ...and closes on it again, unless the script says "Outro: none" or names another clip
-  else if (!script.options.outro && await exists(DEFAULT_INTRO.file)) { tl.outro = DEFAULT_INTRO.file; tl.outroTrim = DEFAULT_INTRO.trim; }
+  else if (!script.options.outro && !noMeme && await exists(DEFAULT_INTRO.file)) { tl.outro = DEFAULT_INTRO.file; tl.outroTrim = DEFAULT_INTRO.trim; }
   const intro = script.options.intro;
   if (intro && !/^(none|off|no)$/i.test(intro)) { tl.intro = resolveMedia(intro, scriptFile); tl.introTrim = parseTrim(script.options['intro trim']); }
-  else if (!intro && await exists(DEFAULT_INTRO.file)) { tl.intro = DEFAULT_INTRO.file; tl.introTrim = DEFAULT_INTRO.trim; }
+  else if (!intro && !noMeme && await exists(DEFAULT_INTRO.file)) { tl.intro = DEFAULT_INTRO.file; tl.introTrim = DEFAULT_INTRO.trim; }
   tl.laugh = script.options.laugh && !/^(off|no|false|0)$/i.test(script.options.laugh) ? (/^(on|yes|true|1)$/i.test(script.options.laugh) ? 'on' : resolveMedia(script.options.laugh, scriptFile)) : undefined;
   await fs.writeFile(path.join(dir, 'timeline.json'), JSON.stringify(tl, null, 1));
 }

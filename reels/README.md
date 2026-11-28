@@ -62,6 +62,8 @@ THE END.
 | `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
 | `Captions:` | `karaoke` (default): big word-by-word captions in the middle of the screen, the word being said lights up (yellow for Plonk, pink for Lily, red when shouting); no speech bubbles. `bubbles`: the old speech bubbles |
 | `Intro:` | A clip that opens the reel. Default: the "Women... hahaha" meme (`meems/Womenmemetemplate.mp4`, 0.4–3.6 s) with the `Hook:` text over it. `Intro: none` for no intro, or give another clip (`Intro Trim: 1-4` to cut it) |
+| `Follow:` | A last line asking people to follow, said by whoever is still there at the end. Default on (e.g. Lily: "Follow if you're on my side 😤"). `Follow: <your words>` or `Follow: none` |
+| `Meme:` | `off` leaves out the default Women meme at the start and end (also `npm run reel -- script.txt --no-meme`, `npm run joke -- --no-meme`). Handy to compare reels with and without it |
 | `Hook:` | Big text at the top for the first 2.6 s, e.g. `Hook: She asked his INCOME 💀`. Stops people swiping away |
 | `Music:` | `off` (default), `on` for the light ukulele bed |
 | `Walk In:` | `on`: whoever starts the story walks in from the side. Default: they are already standing there, so the first line starts on frame 1 |
@@ -83,7 +85,7 @@ By default the reel goes: intro meme (with the hook) → story → the same meme
 
 ### Expressions and sounds
 
-Nobody stands there blank. When someone speaks, the other one reacts: sweet talk (love, girlfriend, special, cute...) → blush with a sparkle sound; being offered a rose → happy face and hearts; money talk (income, bills, salary...) → sweat and a gulp; shouting → a jump and a boing; insults (terrible, worst, why am I...) → a sad face and a "wah wah". The speaker's face matches the line. Moves have sounds too: freezing → record scratch, angry → grumble, eye-roll → slide whistle, surprise or jump → boing. All sounds are made in code (no downloads, no copyright).
+Nobody stands there blank. When someone speaks, the other one reacts: sweet talk (love, girlfriend, special, cute...) → blush with a sparkle sound; being offered a rose → happy face and hearts; money talk (income, bills, salary...) → sweat and a gulp; shouting → a jump and a boing; insults (terrible, worst, why am I...) → a sad face and a "wah wah". The speaker's face matches the line. Moves have sounds too: slipping → zip + thud, bumping → bonk, freezing → record scratch, angry → grumble, eye-roll → slide whistle, surprise or jump → boing. All sounds are made in code (no downloads, no copyright).
 
 Meme clips (Vlipsy, movies, games, TV) belong to their owners. On YouTube and Facebook they can trigger a copyright claim: the video may be muted, blocked in some countries, or have its earnings go to the owner. Keep clips short, and expect that risk if the channel is monetised.
 
@@ -103,6 +105,9 @@ If there is no internet (or Microsoft changes the service; edge-tts is not an of
 
 | You write | They do |
 |---|---|
+| slips, slips on a banana peel, skids, falls, falls down, collapses, faints | Feet fly up, lands on the bottom with a thud, sits there seeing stars until "gets up". If a banana peel is mentioned it lies on the ground and shoots off when they slip |
+| bumps into the tree/wall/door, walks into a wall, bonks, hits his head | Turns away, takes a few steps, BONK, bounces back with stars and a "!" |
+| trips, stumbles | Lurches forward, arms windmilling |
 | approaches, walks in/over/up, enters, arrives | Walk in from their side (or step closer if already there) |
 | runs away/off, flees, escapes | Run off with dust clouds and a whoosh |
 | walks away, leaves, exits | Walk off |

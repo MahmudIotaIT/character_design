@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0, steam: 0 };
+  const DEF = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, headR: 0, headY: 0, faceX: 0, faceY: 0, lSh: 16, lEl: 6, rSh: 16, rEl: 6, lHip: 0, rHip: 0, lKnee: 0, rKnee: 0, lLift: 0, rLift: 0, eyeOpen: 1, happy: 0, closed: 0, pupX: 0, pupY: 0, smile: 1, mouthOpen: 0, mouthW: 1, blush: 0, zzz: 0, bang: 0, quest: 0, notes: 0, hearts: 0, stars: 0, tear: 0, tie: 0, shadow: 1, sweat: 0, dizzy: 0, propBehind: 0, propL: 0, talk: 0, look: 0, side: 0, steam: 0 };
   const FACE_KEYS = ['eyeOpen', 'happy', 'closed', 'pupX', 'pupY', 'smile', 'mouthOpen', 'mouthW', 'blush', 'tear', 'sweat', 'bang', 'quest', 'faceX', 'faceY', 'hearts', 'zzz'];
   const ARM_KEYS = ['lSh', 'lEl', 'rSh', 'rEl', 'propBehind', 'propL'];
 
@@ -48,7 +48,34 @@
     laugh: t => ({ happy: 1, mouthOpen: .6 + .3 * abs(sin(t * 14)), y: -4 * abs(sin(t * 14)), lSh: 30, lEl: -110, rSh: 30, rEl: -110, headR: 6 * sin(t * 7), blush: .6, rot: 2 * sin(t * 7) }),
     sigh: t => ({ closed: 1, smile: -.2, mouthW: .6, headY: 5, lSh: 8, rSh: 8, sy: 1 - .02 * sin(min(1, t) * PI) }),
     shout: t => ({ lSh: 120, lEl: 20, rSh: 120, rEl: 20, mouthOpen: .9, eyeOpen: 1.25, headR: -4, y: -6 * abs(sin(t * 8)) }),
-    shy: t => ({ lSh: 22, lEl: -118, rSh: 22, rEl: -118, happy: 1, blush: 1, headR: -8 + 2 * sin(t * 2), rot: -2 * sin(t * 2), x: 3 * sin(t * 2) })
+    shy: t => ({ lSh: 22, lEl: -118, rSh: 22, rEl: -118, happy: 1, blush: 1, headR: -8 + 2 * sin(t * 2), rot: -2 * sin(t * 2), x: 3 * sin(t * 2) }),
+    // physical comedy
+    // slips (banana peel): feet fly up, arms flail, lands on the bottom, sits there seeing stars
+    slip: t => {
+      const k1 = ease(clamp(t / .2, 0, 1)), k2 = ease(clamp((t - .2) / .28, 0, 1)), air = 1 - k2;
+      const land = t > .48 ? Math.exp(-(t - .48) * 9) : 0, daze = clamp((t - .5) / .3, 0, 1);
+      return {
+        y: -60 * k1 * air + 150 * k2, rot: -12 * k1 * air,
+        lHip: 85 * k1 * air + 88 * k2, rHip: 100 * k1 * air + 80 * k2, lKnee: -1, rKnee: -1 - 6 * k2, lLift: .3 * k1 * air, rLift: .45 * k1 * air,
+        lSh: (150 + 25 * sin(t * 40)) * air + 38 * k2, rSh: (135 - 25 * sin(t * 40)) * air + 38 * k2, lEl: 30 * air - 18 * k2, rEl: 30 * air - 18 * k2,
+        sy: 1 - .12 * land, sx: 1 + .08 * land, shadow: 1 + .5 * k2,
+        eyeOpen: 1.4 * air + k2, mouthOpen: .9 * air, mouthW: .5 + .2 * k2, smile: -.2 * k2, sweat: .6 * air,
+        dizzy: daze, pupX: 5 * sin(t * 7) * daze, pupY: 4 * Math.cos(t * 7) * daze, headR: 6 * sin(t * 2.2) * daze
+      };
+    },
+    // sitting on the ground after a fall, stars going round, eyes rolling
+    // (legs straight out in front, bottom on the ground)
+    dazed: t => ({ y: 150, lHip: 88, rHip: 80, lKnee: -1, rKnee: -7, lSh: 38, lEl: -18, rSh: 38, rEl: -18, shadow: 1.5, dizzy: 1, pupX: 5 * sin(t * 7), pupY: 4 * Math.cos(t * 7), headR: 6 * sin(t * 2.2), smile: -.2, mouthW: .7, sy: 1 + .01 * sin(t * 2) }),
+    // trips: lurches forward, arms windmilling, catches themselves
+    trip: t => {
+      const lean = sin(min(1, t / .7) * PI), w = sin(t * 18);
+      return { rot: 22 * lean, x: 30 * lean, y: -8 * abs(w) * lean, lSh: 110 + 40 * sin(t * 25), rSh: 100 - 40 * sin(t * 25), lEl: 20, rEl: 20, lLift: .6 * max(0, w) * lean, rLift: .6 * max(0, -w) * lean, eyeOpen: 1.35, mouthOpen: .7 * lean, mouthW: .5, sweat: 1 };
+    },
+    // bumps into something: lunges forward, bounces back, head squashed, sees stars
+    bump: t => {
+      const hit = t < .15 ? t / .15 : 0, back = t >= .15 ? Math.exp(-(t - .15) * 4) : 0, dz = t > .15 ? 1 : 0;
+      return { x: 30 * hit - 80 * back, rot: -22 * back, sx: 1 - .15 * back, sy: 1 + .06 * back, headR: -14 * back, eyeOpen: 1.3, mouthOpen: .6 * back, mouthW: .45, dizzy: dz, bang: t > .15 && t < .7 ? 1 : 0, pupX: 5 * sin(t * 8) * dz, pupY: 4 * Math.cos(t * 8) * dz, lSh: 40, rSh: 40 };
+    }
   };
 
   // ".m" variants: the same action mirrored left-to-right (e.g. offer to the left).
@@ -152,6 +179,7 @@ ${arm('armL')}${arm('armR')}
       note: [0, 1, 2, 3].map(i => mk('path', { d: NOTE, fill: 'none', 'stroke-width': 6, stroke: i % 2 ? '#e8702a' : '#23406e' })),
       heart: [0, 1, 2, 3, 4].map(() => mk('path', { d: HEART, fill: '#ff6b8a', 'stroke-width': 5 })),
       star: [0, 1, 2, 3, 4, 5].map(() => mk('path', { d: STAR, fill: '#ffd34d', 'stroke-width': 4 })),
+      dizzy: [0, 1, 2].map(() => mk('path', { d: STAR, fill: '#ffd34d', 'stroke-width': 4 })),
       bang: mk('g', {}),
       quest: mk('text', { x: 0, y: 0, 'font-size': 110, 'font-weight': 900, 'font-family': 'system-ui,sans-serif', fill: '#23406e', stroke: 'none', 'text-anchor': 'middle' })
     };
@@ -247,6 +275,8 @@ ${arm('armL')}${arm('armR')}
       P.note.forEach((e, i) => { const q = (now * .5 + i / 4) % 1, side = i % 2 ? 1 : -1; tr(e, 400 + side * (190 + 30 * sin(q * TAU)) + ox * .3, 330 - q * 220, 1.1 + .3 * sin(q * PI), side * 12 * sin(q * TAU), p.notes * sin(q * PI)); });
       P.heart.forEach((e, i) => { const q = (now * .4 + i / 5) % 1, side = i % 2 ? 1 : -1; tr(e, 400 + side * (140 + 40 * i % 90) + 20 * sin(q * TAU + i), 360 - q * 260, .9 + q * .9, side * 10, p.hearts * sin(q * PI)); });
       P.star.forEach((e, i) => { const k = abs(sin(now * 4 + i * 1.3)); tr(e, STARPOS[i][0], STARPOS[i][1] + oy * .25, .6 + k * .9, now * 60 + i * 30, p.stars * (.3 + .7 * k)); });
+      // seeing stars: three little stars going round the head
+      P.dizzy.forEach((e, i) => { const a = now * 5 + i * TAU / 3; tr(e, 400 + 125 * Math.cos(a) + ox, 140 + 28 * sin(a) + oy + p.headY, .75, now * 90, p.dizzy * (sin(a) > -.2 ? 1 : .55)); });
       tr(P.bang, 545 + ox, 150 + oy * .5, .6 + .5 * p.bang, 8, p.bang);
       tr(P.quest, 545 + ox, 175 + 6 * sin(now * 3), .5 + .5 * p.quest, 10, p.quest);
       P.steam.forEach((e, i) => { const q = (now * 1.1 + i / 4) % 1, side = i % 2 ? 1 : -1; tr(e, 400 + side * (70 + 50 * q) + ox, 140 - q * 130 + oy + p.headY, 1 + q * 1.3, side * 20 * q, p.steam * sin(q * PI)); });

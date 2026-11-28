@@ -203,6 +203,18 @@ function sfx(out, type, t) {
   } else if (type === 'grumble') {
     // angry: low rumble
     sweep(out, t, .7, x => 85 + 12 * Math.sin(x * 23), x => Math.min(1, x / .05, (.7 - x) / .15) * (.6 + .4 * Math.sin(x * 37)) * .3, [1, .8, .6, .4]);
+  } else if (type === 'slip') {
+    // banana slip: quick zip up, then a thud on landing
+    sweep(out, t, .22, x => 500 + 2600 * x / .22, x => Math.min(1, x / .02, (.22 - x) / .04) * .09, [1, .15]);
+    sfx(out, 'thud', t + .46);
+  } else if (type === 'thud') {
+    sweep(out, t, .35, x => 110 - 120 * x, x => Math.exp(-x * 14) * .55, [1, .5, .25]);
+    let seed = 5; const n = Math.floor(.08 * SR);
+    for (let i = 0; i < n && s0 + i < out.length; i++) { seed = (seed * 16807) % 2147483647; out[s0 + i] += (seed / 2147483647 * 2 - 1) * Math.exp(-i / SR * 60) * .25; }
+  } else if (type === 'bonk') {
+    // bump: wooden bonk with a little ring
+    sweep(out, t, .25, x => 620 - 300 * x, x => Math.exp(-x * 22) * .4, [1, .45, .2]);
+    tone(out, t + .05, 1760, .5, .05, 7, [1]);
   } else if (type === 'whistle') {
     // eye-roll: slide whistle going up and over
     sweep(out, t, .45, x => 700 + 900 * Math.sin(Math.PI * x / .45), x => Math.min(1, x / .03, (.45 - x) / .06) * .08, [1, .1]);

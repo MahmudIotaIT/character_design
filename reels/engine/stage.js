@@ -39,6 +39,13 @@
     }
   };
 
+  // a banana peel lying on the ground (drawn around its middle, bottom at 0)
+  const BANANA = `<g stroke="#111" stroke-width="6" stroke-linejoin="round" fill="#ffe066">
+<path d="M-10,-10 C-30,-14 -58,-6 -74,-2 C-50,4 -28,2 -8,-2 Z"/>
+<path d="M10,-10 C30,-14 58,-6 74,-2 C50,4 28,2 8,-2 Z"/>
+<path d="M-6,-14 C-6,-44 4,-54 14,-64 C16,-46 12,-28 7,-14 Z"/>
+<ellipse cx="0" cy="-8" rx="20" ry="12"/><path d="M14,-64 l6,-6" stroke-width="7"/></g>`;
+  let items = [];
   let TL, chars = [], bubbles = [], titleEl, endEl, hookEl, karaEl, chunks = [], chunkOn = -1;
   // karaoke highlight colour per speaker (shouted lines go red)
   const HILITE = { plonk: '#ffd43b', lily: '#ff8cc6' };
@@ -75,6 +82,7 @@
       wrap.appendChild(rig.g);
       return { def: c, rig, wrap, puffs, state: {} };
     });
+    items = (tl.items || []).map(it => { const g = svg('g', { opacity: 0 }); g.innerHTML = it.kind === 'banana' ? BANANA : ''; return { def: it, g }; });
     bubbles = tl.bubbles.map(b => {
       const el = document.createElement('div');
       el.className = 'bubble' + (b.style ? ' ' + b.style : '');
@@ -123,6 +131,7 @@
     chars.forEach(c => { c.i = segAt(c.def.segs, t); c.x = segX(c.def.segs[c.i], t); });
     const lookFor = (c, s) => {
       if (s.look !== undefined) return s.look;
+      if (s.facing) return s.facing * .85;
       if (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) return Math.sign(s.x1 - s.x0);
       const other = chars.find(o => o !== c);
       return other ? clamp((other.x - c.x) / 150, -1, 1) * .85 : 0;
@@ -132,6 +141,7 @@
       let p = poseFor(s, t);
       const sideFor = (c, s) => {
         if ((s.view || TL.view || 'side') === 'front') return 0;
+        if (s.facing) return s.facing;
         if (s.x1 !== undefined && s.x1 !== s.x0 && t - s.t0 < (s.moveDur || 0)) return Math.sign(s.x1 - s.x0);
         const other = chars.find(o => o !== c && o.x > -60 && o.x < 1140);
         return other ? Math.sign(other.x - c.x) : 0;
@@ -168,6 +178,15 @@
         e.setAttribute('r', (14 + ph * 26).toFixed(1));
         e.setAttribute('opacity', ((1 - ph) * .9).toFixed(2));
       });
+    });
+
+    // ground items: the banana peel lies there, then shoots off when someone slips on it
+    items.forEach(({ def: d, g }) => {
+      if (t < d.t0) { g.setAttribute('opacity', 0); return; }
+      const k = clamp((t - d.hit) / .7, 0, 1);
+      const x = d.x + d.dir * 420 * k, y = G - 6 - 380 * Math.sin(k * Math.PI * .85);
+      g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(d.dir * 540 * k).toFixed(1)}) scale(1.25)`);
+      g.setAttribute('opacity', (t < d.hit ? 1 : 1 - k).toFixed(2));
     });
 
     if (karaEl) {

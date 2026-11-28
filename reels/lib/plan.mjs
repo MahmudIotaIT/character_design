@@ -4,10 +4,15 @@ import { mentions } from './parse.mjs';
 // Characters are drawn big (zoomed in) so faces read on a phone.
 const W = 1080, H = 1920, GROUND = 1700, SCALE = 1.9;
 const FREEZE_FACE = { eyeOpen: 1.35, smile: 0, mouthW: .35, mouthOpen: 0, sweat: 1, happy: 0, closed: 0, hearts: 0, blush: .2 };
-const KEEP = new Set(['kneel', 'propose', 'offer', 'sit', 'sleep', 'sneak', 'nervous', 'clutch', 'fold', 'hips', 'angry', 'sad', 'shy', 'eyeroll']);
+const KEEP = new Set(['kneel', 'propose', 'offer', 'sit', 'sleep', 'sneak', 'nervous', 'clutch', 'fold', 'hips', 'angry', 'sad', 'shy', 'eyeroll', 'dazed']);
 
 // Stage-direction vocabulary. First match per clause wins.
 const RULES = [
+  // physical comedy first, so "walks into a wall" is a bump and "falls for her" is not a fall
+  { re: /\b(walks?|walked|runs?|ran|bumps?|bumped|crash\w*|slams?|smash\w*) into (a|the|his|her) (wall|door|pole|tree|glass|window|lamp|post|sign)\b|\bbump\w*|\bbonks?\b|\bhits? (his|her) head\b/, kind: 'moment', action: 'bump', dur: 1.5 },
+  { re: /\bslip\w*|\bskid\w*/, kind: 'fall', dur: 1.6 },
+  { re: /\b(falls?|fell)\b(?! (for|asleep|in love))|\bfalls? (down|over)\b|\bcollaps\w*|\btumbl\w*|\bfaints?\b/, kind: 'fall', dur: 1.6 },
+  { re: /\btrip(s|ped|ping)?\b|\bstumbl\w*/, kind: 'moment', action: 'trip', dur: 1.3 },
   { re: /\b(run|runs|running|ran|dash\w*|sprint\w*|rush\w*)\b.*\b(away|off|out)\b|\bflees?\b|\bescapes?\b|\bpalay\w*/, kind: 'exit', action: 'run', speed: 750, sfx: 'whoosh' },
   { re: /\b(walks?|walking|goes|went|storms?|stomps?)\b.*\b(away|off|out)\b|\bleaves\b|\bexits?\b/, kind: 'exit', action: 'walk', speed: 320 },
   { re: /\bapproach\w*|\b(walks?|comes?|came|runs?) (in|up|over|to|toward|towards|into|closer)\b|\benters?\b|\barrives?\b/, kind: 'enter' },
@@ -62,7 +67,7 @@ export function moodOf(text) {
 // How the speaker looks while saying a line
 const SPEAK_FACE = { hurt: { smile: -.5, eyeOpen: .75, mouthW: .75 }, blush: { blush: .9 }, awkward: { eyeOpen: .85 } };
 // Sounds for moves written in the directions
-const ACTION_SFX = { surprised: 'boing', jump: 'boing', angry: 'grumble', sad: 'sad', love: 'sparkle', shy: 'sparkle', propose: 'sparkle', nervous: 'gulp', sneak: 'gulp', eyeroll: 'whistle' };
+const ACTION_SFX = { slip: 'slip', bump: 'bonk', trip: 'whistle', surprised: 'boing', jump: 'boing', angry: 'grumble', sad: 'sad', love: 'sparkle', shy: 'sparkle', propose: 'sparkle', nervous: 'gulp', sneak: 'gulp', eyeroll: 'whistle' };
 const NO_REACT = new Set(['angry', 'sad', 'sleep', 'sit']);
 
 const splitSentences = t => t.split(/(?<=[.!?;])\s+|\s*[.!?;]+$/).map(s => s.trim()).filter(Boolean);
@@ -126,6 +131,8 @@ export function plan(script, clips, opts = {}) {
   }
 
   const out = { width: W, height: H, fps: opts.fps || 30, ground: GROUND, scale: SCALE, title: script.title, background: (script.options.background || 'park').toLowerCase(), view: (script.options.view || 'side').toLowerCase(), lines: [], bubbles: [], sfx: [] };
+  out.items = [];
+  let bananaAt = null;   // when a banana peel is first mentioned (it lies on the ground from then on)
   let T = fast ? 0 : .5, started = false, lastSpeaker = ids[0], spoke = false;
 
   function move(c, x1, action, speed, t) {
@@ -179,6 +186,17 @@ export function plan(script, clips, opts = {}) {
               out.reaction = { id: left.id, t: t + .5 };
               setState(left, t + .5, { action: 'angry' }, { blend: .3 });
             }
+          } else if (r.kind === 'fall') {
+            // slip / fall: feet up, lands sitting, stays there dazed until they get up
+            push(c, t, { action: 'slip', blend: .1 });
+            c.state = { action: 'dazed' };
+            push(c, t + 1.0, { action: 'dazed', blend: .2 });
+            if (/banana/.test(m.low) || bananaAt !== null) {
+              const dir = partner(c) ? Math.sign(partner(c).x - c.x) || 1 : 1;
+              out.items.push({ kind: 'banana', x: +(c.x + dir * 50).toFixed(1), dir, t0: +Math.min(bananaAt ?? t - 1.5, t - .5).toFixed(3), hit: +t.toFixed(3) });
+              bananaAt = null;
+            }
+            d = r.dur * slow;
           } else if (r.kind === 'freeze') {
             const s = lastSeg(c);
             const holdAt = s.hold ? s.holdAt : +(t - s.t0).toFixed(3);
@@ -191,10 +209,17 @@ export function plan(script, clips, opts = {}) {
             if (action === 'offer') action = c.state.action.startsWith('kneel') || c.state.action.startsWith('propose') ? 'propose' : 'offer';
             if (['offer', 'propose', 'wave', 'nervous', 'sneak'].includes(action)) action = toward(c, action);
             d = r.dur * slow;
-            if (r.kind === 'pose') setState(c, t, { action }, { blend: .35 * slow });
+            if (action === 'bump') {
+              // turns away, takes a few steps, BONK, bounces back
+              const away = -(partner(c) ? Math.sign(partner(c).x - c.x) || 1 : 1);
+              const d1 = move(c, Math.max(140, Math.min(W - 140, c.x + away * 140)), 'walk', 320, t);
+              push(c, t + d1, { action: 'bump', facing: away, blend: .1 });
+              push(c, t + d1 + d, Object.assign({}, c.state, { blend: .35 }));
+              d += d1;
+            } else if (r.kind === 'pose') setState(c, t, { action }, { blend: .35 * slow });
             // being offered something (a rose!) makes the other one happy
             if (/^(offer|propose)/.test(action)) react(partner(c), 'smitten', t + .5);
-            else { push(c, t, { action, blend: .3 }); push(c, t + d, Object.assign({}, c.state, { blend: .35 })); }
+            else if (action !== 'bump') { push(c, t, { action, blend: .3 }); push(c, t + d, Object.assign({}, c.state, { blend: .35 })); }
           }
           longest = Math.max(longest, d);
         }
@@ -210,6 +235,7 @@ export function plan(script, clips, opts = {}) {
   for (const b of script.beats) {
     if (b.type === 'scene') { if (started && spoke) T += .3; continue; }
     started = true;
+    if (/banana/i.test(b.text) && bananaAt === null) bananaAt = Math.max(0, T);
     if (b.type === 'dir') { subj = applyDirection(b.text, subj); if (spoke || !fast) T += .15; continue; }
     spoke = true;
     // dialogue
