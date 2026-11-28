@@ -194,7 +194,7 @@ export function plan(script, clips, opts = {}) {
       if (action === 'surprised') c.state = { action: 'fold' };
       if (action) { push(c, t0, { action, blend: .25 }); push(c, end + .1, Object.assign({}, c.state, { blend: .35 })); }
     }
-    out.lines.push({ speaker: b.speaker, t0: +voiceAt.toFixed(3), dur: +clip.dur.toFixed(3), audio: clip.file, env: clip.env });
+    out.lines.push({ speaker: b.speaker, t0: +voiceAt.toFixed(3), dur: +clip.dur.toFixed(3), audio: clip.file, env: clip.env, words: clip.words });
     out.bubbles.push({ t0: +t0.toFixed(3), t1: +(end + .3).toFixed(3), speaker: b.speaker, name: b.name, text: b.text, style: shout ? 'shout' : (/think/.test(paren) ? 'think' : '') });
     out.sfx.push({ t: +t0.toFixed(3), type: 'pop' });
     T = end + .4;
@@ -211,6 +211,7 @@ export function plan(script, clips, opts = {}) {
   if (!noCard) out.sfx.push({ t: out.endAt, type: 'ding' });
   out.duration = +(T + (noCard ? .2 : 2.2)).toFixed(3);
   out.music = /^(on|yes|true|1)$/i.test(script.options.music || 'off');   // no music bed unless asked for
+  out.captions = (script.options.captions || 'karaoke').toLowerCase();   // karaoke: big word-by-word captions; bubbles: speech bubbles
   if (script.options.hook) out.hook = { text: script.options.hook, t0: 0, t1: 2.6 };
   out.chars = ids.map(id => ({ id, kind: C[id].kind, segs: C[id].segs, props: C[id].props }));
   return out;

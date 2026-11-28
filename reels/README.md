@@ -60,6 +60,7 @@ THE END.
 |---|---|
 | `Background:` | `park` (default), `room`, `plain` |
 | `View:` | `side` (default): characters turn side-on to face each other, and face where they walk. `front`: always face the camera (with a slight head turn) |
+| `Captions:` | `karaoke` (default): big word-by-word captions in the middle of the screen, the word being said lights up (yellow for Plonk, pink for Lily, red when shouting); no speech bubbles. `bubbles`: the old speech bubbles |
 | `Hook:` | Big text at the top for the first 2.6 s, e.g. `Hook: She asked his INCOME 💀`. Stops people swiping away |
 | `Music:` | `off` (default), `on` for the light ukulele bed |
 | `Walk In:` | `on`: whoever starts the story walks in from the side. Default: they are already standing there, so the first line starts on frame 1 |

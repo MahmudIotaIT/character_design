@@ -39,7 +39,28 @@
     }
   };
 
-  let TL, chars = [], bubbles = [], titleEl, endEl, hookEl;
+  let TL, chars = [], bubbles = [], titleEl, endEl, hookEl, karaEl, chunks = [], chunkOn = -1;
+  // karaoke highlight colour per speaker (shouted lines go red)
+  const HILITE = { plonk: '#ffd43b', lily: '#ff8cc6' };
+
+  // Splits each spoken line into 1-3 word chunks, breaking after punctuation, like Shorts captions.
+  function makeChunks(tl) {
+    const out = [];
+    tl.lines.forEach((L, li) => {
+      if (!L.words || !L.words.length) return;
+      const shout = (tl.bubbles[li] || {}).style === 'shout';
+      const ws = L.words.map(w => ({ w: w.w, t0: L.t0 + w.t0, t1: L.t0 + w.t1 }));
+      const groups = []; let cur = [];
+      ws.forEach((w, i) => {
+        cur.push(w);
+        const next = ws[i + 1], len = cur.map(x => x.w).join(' ').length;
+        const stop = /[,.!?…:;]$/.test(w.w.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u, ''));
+        if (!next || stop || cur.length >= 3 || len + next.w.length + 1 > 16) { groups.push(cur); cur = []; }
+      });
+      groups.forEach((g, i) => out.push({ words: g, t0: g[0].t0, t1: i < groups.length - 1 ? groups[i + 1][0].t0 : L.t0 + L.dur + .25, color: shout ? '#ff5c5c' : (HILITE[L.speaker] || '#ffd43b') }));
+    });
+    return out;
+  }
 
   window.loadTimeline = function (tl) {
     TL = tl;
@@ -70,6 +91,10 @@
     });
     titleEl = null;
     if (tl.title) { titleEl = document.createElement('div'); titleEl.className = 'title'; titleEl.textContent = tl.title; ui.appendChild(titleEl); }
+    chunks = tl.captions === 'bubbles' ? [] : makeChunks(tl);
+    chunkOn = -1;
+    karaEl = null;
+    if (chunks.length) { karaEl = document.createElement('div'); karaEl.className = 'karaoke'; ui.appendChild(karaEl); }
     hookEl = null;
     if (tl.hook) { hookEl = document.createElement('div'); hookEl.className = 'hook'; hookEl.textContent = tl.hook.text; ui.appendChild(hookEl); }
     endEl = document.createElement('div'); endEl.className = 'endcard';
@@ -145,7 +170,23 @@
       });
     });
 
+    if (karaEl) {
+      // karaoke captions replace the speech bubbles
+      const ci = chunks.findIndex(c => t >= c.t0 && t < c.t1);
+      karaEl.style.display = ci < 0 ? 'none' : 'block';
+      if (ci >= 0) {
+        const c = chunks[ci];
+        if (ci !== chunkOn) { karaEl.innerHTML = ''; c.words.forEach(w => { const s = document.createElement('span'); s.textContent = w.w; karaEl.appendChild(s); }); chunkOn = ci; }
+        // the word being said lights up and stays lit, the rest of the chunk waits in white
+        let cur = 0; c.words.forEach((w, i) => { if (t >= w.t0) cur = i; });
+        [...karaEl.children].forEach((s, i) => { s.style.color = i === cur ? c.color : '#fff'; s.style.transform = i === cur ? 'scale(1.08)' : 'none'; });
+        const k = clamp((t - c.t0) / .12, 0, 1);
+        karaEl.style.transform = `translate(-50%,-50%) scale(${(.8 + .2 * backOut(k)).toFixed(3)})`;
+      }
+    }
+
     bubbles.forEach(b => {
+      if (karaEl) { b.el.style.display = 'none'; return; }
       const d = b.def, on = t >= d.t0 && t < d.t1;
       b.el.style.display = on ? 'block' : 'none';
       if (!on) return;

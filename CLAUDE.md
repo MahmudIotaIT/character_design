@@ -28,6 +28,7 @@ Two doodle stick characters and a **script-to-reel maker**:
 | Names | The boy was renamed from Tiko to **Plonk** (2026-11-28). Internal id is `plonk`; `tiko` still works as an alias in scripts |
 | End card | The user wanted **"THE END" removed**. The reel now ends: story → **outro clip** `meems/Womenmemetemplate.mp4` (TF2 "Women... hahaha" meme, 8 s, no watermark; source https://indianmemetemplates.com/women-hahaha-meme-template/, direct file `https://indianmemetemplates.com/wp-content/uploads/Womenmemetemplate.mp4`, see README "Meme clips"). The user asked to **remove all laughs** (2026-11-28): no closing Plonk laugh scene and no mixkit laugh sound. `Laugh:` still exists as an option but is not used. The clip is Valve content: Valve's video policy allows game content in videos (monetisation too), but a Content ID claim is still possible |
 | Retention (2026-11-28) | First Rose Proposal upload: 33 views, 29% stayed / 71% swiped away, 0 likes. So reels now: **hook text** (`Hook:`, first 2.6 s, replaces the title badge meanwhile), **fast start** (no walk-in; first line on frame 1; `Walk In: on` restores it), **zoomed characters** (`SCALE` 1.9, `GROUND` 1700, marks 295/775 in `lib/plan.mjs`), **short outro** (`Outro Trim: 0.4-3.6` = "Women..." + laugh only) |
+| Captions | **Karaoke captions are the default** (user asked, 2026-11-28, after seeing a Zero Budget Stickman Short): 1–3 word chunks, white with a thick black outline, the word being said lights up (Plonk yellow, Lily pink, shout red). Word timings come from edge-tts WordBoundary events via `reels/lib/tts.py` (run with `.venv/bin/python`); Mac voices get evenly spread timings. `Captions: bubbles` brings back speech bubbles |
 | Music | The user thinks the background music bed doesn't work: **music is off by default** (`Music: on` brings it back). Pop/whoosh sound effects stay |
 | Output | 1080×1920, 30 fps, H.264 + AAC 48 kHz stereo, loudness-normalised (−13 LUFS), `+faststart`. One file works for both platforms |
 
@@ -51,7 +52,7 @@ Run commands **from the repo root** (the user once ran `npm run reel` from `~` a
 
 ```
 script.txt → lib/parse.mjs   (beats: dialogue, directions, scenes, header options)
-           → lib/audio.mjs   (edge-tts per line → wav, trims, lip-sync envelope per frame; music bed + pop/whoosh/ding; mix)
+           → lib/audio.mjs   (edge-tts per line via lib/tts.py → wav + word timings, trims, lip-sync envelope per frame; music bed + pop/whoosh/ding; mix)
            → lib/plan.mjs    (directions → per-character segments: action, x movement, holds; bubbles; sfx; reactions)
            → engine/stage.html + stage.js + rig.js  (draws any time t: background, characters, bubbles, title, end card)
            → lib/render.mjs  (Playwright screenshots every frame → ffmpeg with the mixed audio)
@@ -62,7 +63,7 @@ make.mjs ties it together → output/<slug>/  <slug>.mp4, thumbnail.jpg, caption
 - `reels/engine/rig.js` is the character engine used by reels (front view + side view, `look` head turn, props like the rose, FX: hearts, stars, notes, Zzz, !, ?, tear, sweat, steam, anger mark). `rigs/2d/*.html` are the original standalone showcase pages and are **not** used by the reels maker.
 - Actions: the original 18 (idle, hips, wave, talk, walk, run, jump, dance, sit, sleep, stretch, cheer, love, sad, surprised, think, yes, no) plus kneel, propose, offer, freeze, fold, eyeroll, angry, nervous, sneak, clutch, laugh, sigh, shout, shy. `name.m` = mirrored; `walk+sneak` = legs from the first, arms/face from the second.
 - Direction words → actions are the `RULES` table in `lib/plan.mjs`. Script syntax and the full word list: `reels/README.md`.
-- Script header options: `Title`, `Cast`, `Background` (park/room/plain), `Hook`, `Walk In`, `Outro Trim`, `Music` (default off), `Speed`, `Voice Boy/Girl`, `Voices: mac`, `View`, `Outro`, `Laugh`, `End`, `Subtitle`. Lines starting with `#` are comments.
+- Script header options: `Title`, `Cast`, `Background` (park/room/plain), `Hook`, `Captions` (karaoke/bubbles), `Walk In`, `Outro Trim`, `Music` (default off), `Speed`, `Voice Boy/Girl`, `Voices: mac`, `View`, `Outro`, `Laugh`, `End`, `Subtitle`. Lines starting with `#` are comments.
 
 ## Checking work
 

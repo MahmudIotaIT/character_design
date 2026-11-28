@@ -34,27 +34,63 @@ function speakable(text) {
 }
 
 // Microsoft neural voices through edge-tts (free, no key, needs internet)
-const EDGE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.venv', 'bin', 'edge-tts');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const EDGE = path.join(HERE, '..', '..', '.venv', 'bin', 'edge-tts');
+const PY = path.join(HERE, '..', '..', '.venv', 'bin', 'python');
+const TTS = path.join(HERE, 'tts.py');
 export const EDGE_VOICES = { plonk: 'en-US-BrianNeural', lily: 'en-US-AvaNeural' };
 const isEdgeVoice = v => /Neural$/.test(v || '');
 let edgeWarned = false;
 
-async function edgeVoice({ text, voice, rate, shout, txt, out }) {
+// Returns when each word is said ([{w, t0, t1}] in seconds), or null if only the plain CLI worked.
+async function edgeVoice({ voice, rate, shout, txt, out }) {
   const pct = Math.round((rate / 175 - 1) * 100) + (shout ? 10 : 0);
-  const args = ['--voice', voice, '-f', txt, '--rate', `${pct >= 0 ? '+' : ''}${pct}%`, '--write-media', out];
-  if (shout) args.push('--pitch', '+15Hz', '--volume', '+20%');
-  await run(EDGE, args, { timeout: 60000 });
+  const rateS = `${pct >= 0 ? '+' : ''}${pct}%`, pitch = shout ? '+15Hz' : '+0Hz', volume = shout ? '+20%' : '+0%';
+  const wfile = out + '.words.json';
+  try {
+    await run(PY, ['-I', TTS, voice, rateS, pitch, volume, txt, out, wfile], { timeout: 60000 });
+    const words = JSON.parse(await fs.readFile(wfile, 'utf8'));
+    await fs.rm(wfile, { force: true });
+    return words;
+  } catch {
+    const args = ['--voice', voice, '-f', txt, '--rate', rateS, '--write-media', out];
+    if (shout) args.push('--pitch', pitch, '--volume', volume);
+    await run(EDGE, args, { timeout: 60000 });
+    return null;
+  }
+}
+
+// Karaoke timing for the words as written in the script. Emoji and dashes stick to a word.
+// If the voice's words don't line up one-to-one (or there are none, e.g. Mac voices), spread them by length.
+export function alignWords(text, spoken, cut, dur) {
+  const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const words = [];
+  let pre = '';
+  for (const tk of text.split(/\s+/).filter(Boolean)) {
+    if (!norm(tk)) { if (words.length) words[words.length - 1].w += ' ' + tk; else pre += tk + ' '; continue; }
+    words.push({ w: pre + tk }); pre = '';
+  }
+  if (!words.length) return [{ w: text.trim() || '…', t0: 0, t1: +dur.toFixed(3) }];
+  const sp = (spoken || []).map(x => ({ t0: x.t0 - cut, t1: x.t1 - cut }));
+  if (sp.length === words.length) words.forEach((w, i) => { w.t0 = sp[i].t0; w.t1 = sp[i].t1; });
+  else {
+    const a = sp.length ? sp[0].t0 : 0, b = sp.length ? sp[sp.length - 1].t1 : dur;
+    const weight = words.map(w => norm(w.w).length + 1), total = weight.reduce((x, y) => x + y, 0);
+    let acc = 0;
+    words.forEach((w, i) => { w.t0 = a + (b - a) * acc / total; acc += weight[i]; w.t1 = a + (b - a) * acc / total; });
+  }
+  return words.map(w => ({ w: w.w, t0: +Math.max(0, w.t0).toFixed(3), t1: +Math.min(dur, Math.max(w.t0 + .05, w.t1)).toFixed(3) }));
 }
 
 export async function makeVoice({ text, speaker, voices, rate, file, fps, shout = false, engine = 'edge' }) {
   const bangla = BANGLA.test(text);
   const txt = file.replace(/\.wav$/, '.txt'), raw = file.replace(/\.wav$/, '.src');
   await fs.writeFile(txt, speakable(text) || '...');
-  let voice = voices[speaker], used = null;
+  let voice = voices[speaker], used = null, spoken = null;
   const wantEdge = engine !== 'mac' && (!voice || isEdgeVoice(voice));
   if (wantEdge) {
     const v = voice && isEdgeVoice(voice) ? voice : (bangla ? (speaker === 'lily' ? 'bn-BD-NabanitaNeural' : 'bn-BD-PradeepNeural') : EDGE_VOICES[speaker] || 'en-US-AvaNeural');
-    try { await edgeVoice({ text, voice: v, rate, shout, txt, out: raw }); used = v; }
+    try { spoken = await edgeVoice({ voice: v, rate, shout, txt, out: raw }); used = v; }
     catch (e) {
       if (!edgeWarned) { console.log(`\n⚠️  Neural voice failed (${e.code === 'ENOENT' ? 'edge-tts not installed, run: npm run setup' : 'no internet?'}). Using Mac voices instead.`); edgeWarned = true; }
     }
@@ -76,7 +112,8 @@ export async function makeVoice({ text, speaker, voices, rate, file, fps, shout 
   let a = 0, b = pcm.length - 1;
   while (a < b && Math.abs(pcm[a]) < .01) a++;
   while (b > a && Math.abs(pcm[b]) < .01) b--;
-  pcm = pcm.slice(Math.max(0, a - SR * .03), Math.min(pcm.length, b + SR * .06));
+  const cutAt = Math.max(0, a - SR * .03);
+  pcm = pcm.slice(cutAt, Math.min(pcm.length, b + SR * .06));
   let peak = 0; for (const v of pcm) peak = Math.max(peak, Math.abs(v));
   const g = peak > 0 ? .9 / peak : 1;
   for (let i = 0; i < pcm.length; i++) pcm[i] *= g;
@@ -87,7 +124,8 @@ export async function makeVoice({ text, speaker, voices, rate, file, fps, shout 
   const sorted = [...rms].sort((x, y) => x - y), p90 = sorted[Math.floor(sorted.length * .9)] || 1;
   let prev = 0;
   const env = rms.map(r => { const v = Math.max(0, Math.min(1, (r / p90 - .12) / .75)); prev = prev * .35 + v * .65; return +prev.toFixed(2); });
-  return { file, dur: pcm.length / SR, env, voice };
+  const dur = pcm.length / SR;
+  return { file, dur, env, voice, words: alignWords(text, spoken, cutAt / SR, dur) };
 }
 
 export async function writeWav(file, pcm, channels = 1) {
