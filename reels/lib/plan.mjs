@@ -280,7 +280,13 @@ export function plan(script, clips, opts = {}) {
     if (/banana/i.test(b.text) && bananaAt === null) bananaAt = Math.max(0, T);
     if (b.type === 'card') {
       // a text card holds the story for a moment; longer if it asks the viewer something
-      const hold = /👇|comment|guess/i.test(b.text) ? 2.4 : 1.3;
+      let hold = /👇|comment|guess/i.test(b.text) ? 2.4 : 1.3;
+      // read out by the narrator (no mouth moves, no captions: the card is the caption)
+      const nclip = b.clipIndex !== undefined ? clips[b.clipIndex] : null;
+      if (nclip) {
+        out.lines.push({ speaker: 'narrator', t0: +(T + .15).toFixed(3), dur: +nclip.dur.toFixed(3), audio: nclip.file, env: nclip.env, words: nclip.words, narrator: true });
+        hold = Math.max(hold, nclip.dur + .5);
+      }
       out.cards.push({ t0: +T.toFixed(3), t1: +(T + hold + .5).toFixed(3), text: b.text });
       out.sfx.push({ t: +T.toFixed(3), type: 'pop' });
       T += hold;
@@ -319,7 +325,7 @@ export function plan(script, clips, opts = {}) {
       if (mood === 'blush' && reply && (['awkward', 'hurt'].includes(moodOf(reply.text)) || /^(hmm+|umm+|well)\b/i.test(reply.text))) mood = null;
       react(listener, mood, Math.max(t0 + .3, end - .15));
     }
-    out.lines.push({ speaker: b.speaker, t0: +voiceAt.toFixed(3), dur: +clip.dur.toFixed(3), audio: clip.file, env: clip.env, words: clip.words });
+    out.lines.push({ speaker: b.speaker, t0: +voiceAt.toFixed(3), dur: +clip.dur.toFixed(3), audio: clip.file, env: clip.env, words: clip.words, style: shout ? 'shout' : '' });
     out.bubbles.push({ t0: +t0.toFixed(3), t1: +(end + .3).toFixed(3), speaker: b.speaker, name: b.name, text: b.text, style: shout ? 'shout' : (/think/.test(paren) ? 'think' : '') });
     out.sfx.push({ t: +t0.toFixed(3), type: 'pop' });
     T = end + .4;
@@ -346,6 +352,17 @@ export function plan(script, clips, opts = {}) {
       const type = sg.sfx || (sg.hold && sg.face === FREEZE_FACE ? 'scratch' : ACTION_SFX[base]);
       if (type && sg.t0 < T && (last[type] === undefined || sg.t0 - last[type] > 3.5)) { out.sfx.push({ t: sg.t0, type }); last[type] = sg.t0; }
     }
+  }
+  // seeing stars after a fall or a bump gets a "head spinning" sound; a celebration starts a happy tune with a fanfare
+  for (const id of ids) {
+    const segs = C[id].segs;
+    segs.forEach((sg, i) => {
+      const base = sg.action.split('+')[0].replace('.m', ''), prev = i ? segs[i - 1].action.split('+')[0] : '';
+      if (sg.t0 >= T) return;
+      if (base === 'dazed' && prev === 'slip') out.sfx.push({ t: +(sg.t0 - .3).toFixed(3), type: 'dizzy' });
+      if (base === 'bump') out.sfx.push({ t: +(sg.t0 + .35).toFixed(3), type: 'dizzy' });
+      if ((base === 'cheer' || base === 'dance') && out.happyAt === undefined) { out.happyAt = sg.t0; out.sfx.push({ t: sg.t0, type: 'fanfare' }); }
+    });
   }
   // the same sound twice within a second (e.g. both jump at a "WHAT?!") is once
   out.sfx.sort((a, b) => a.t - b.t);

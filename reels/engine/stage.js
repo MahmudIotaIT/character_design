@@ -80,9 +80,9 @@
   // Splits each spoken line into 1-3 word chunks, breaking after punctuation, like Shorts captions.
   function makeChunks(tl) {
     const out = [];
-    tl.lines.forEach((L, li) => {
-      if (!L.words || !L.words.length) return;
-      const shout = (tl.bubbles[li] || {}).style === 'shout';
+    tl.lines.forEach(L => {
+      if (!L.words || !L.words.length || L.narrator) return;
+      const shout = L.style === 'shout';
       const ws = L.words.map(w => ({ w: w.w, t0: L.t0 + w.t0, t1: L.t0 + w.t1 }));
       const groups = []; let cur = [];
       ws.forEach((w, i) => {

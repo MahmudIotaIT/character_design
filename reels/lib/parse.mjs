@@ -18,7 +18,7 @@ export const ALIASES = {
   lily: ['lily', 'girl', 'woman', 'lady', 'girlfriend', 'wife', 'she', 'her', 'মেয়ে', 'মেয়েটা', 'মেয়েটি', 'মেয়ে']
 };
 export const PRONOUNS = new Set(['he', 'him', 'his', 'she', 'her']);
-const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view', 'outro', 'laugh', 'hook', 'walk', 'captions', 'intro', 'follow', 'meme'];
+const OPTION_KEYS = ['background', 'music', 'speed', 'end', 'subtitle', 'voice', 'voices', 'view', 'outro', 'laugh', 'hook', 'walk', 'captions', 'intro', 'follow', 'meme', 'narrator'];
 const IGNORE_KEYS = ['duration', 'genre', 'format', 'length', 'note', 'notes'];
 
 const stripQuotes = s => s.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();

@@ -51,7 +51,7 @@ THE END.
 
 - **Dialogue**: `Name: text`. Quotes are optional. Add `(shouting)` for a red shout bubble.
 - **Directions**: any other line. The words in it pick the moves (see below).
-- **Text cards**: `Text: SHOT 1 🎯 Hit or miss?` shows a big card at the top and holds the story for a moment (longer when it asks the viewer to comment or guess). Good for asking viewers questions and for results like `Text: MISS ❌`.
+- **Text cards**: `Text: SHOT 1 🎯 Hit or miss?` shows a big card at the top and holds the story for a moment (longer when it asks the viewer to comment or guess). Good for asking viewers questions and for results like `Text: MISS ❌`. A woman's voice (en-US-AvaNeural) reads each card out; `Narrator: off` keeps them silent, `Narrator: en-US-EmmaNeural` picks another voice.
 - **Who is who**: `Boy`, `Plonk`, `he` → Plonk. `Girl`, `Lily`, `she` → Lily. Using your own names? Add `Cast: Rahim = boy, Mina = girl`.
 - **Timing comes from the voices**, so `Scene 1 (0–7 sec)` and `Duration:` lines are fine to keep but are ignored.
 
@@ -86,7 +86,7 @@ By default the reel goes: intro meme (with the hook) → story → the same meme
 
 ### Expressions and sounds
 
-Nobody stands there blank. When someone speaks, the other one reacts: sweet talk (love, girlfriend, special, cute...) → blush with a sparkle sound; being offered a rose → happy face and hearts; money talk (income, bills, salary...) → sweat and a gulp; shouting → a jump and a boing; insults (terrible, worst, why am I...) → a sad face and a "wah wah". The speaker's face matches the line. Moves have sounds too: slipping → zip + thud, bumping → bonk, freezing → record scratch, angry → grumble, eye-roll → slide whistle, surprise or jump → boing. All sounds are made in code (no downloads, no copyright).
+Nobody stands there blank. When someone speaks, the other one reacts: sweet talk (love, girlfriend, special, cute...) → blush with a sparkle sound; being offered a rose → happy face and hearts; money talk (income, bills, salary...) → sweat and a gulp; shouting → a jump and a boing; insults (terrible, worst, why am I...) → a sad face and a "wah wah". The speaker's face matches the line. Moves have sounds too: slipping → zip + thud, seeing stars → head-spinning whirl with tweeting birds, bumping → bonk, cheering or dancing → "ta-da" fanfare and a happy tune to the end, freezing → record scratch, angry → grumble, eye-roll → slide whistle, surprise or jump → boing. All sounds are made in code (no downloads, no copyright).
 
 Meme clips (Vlipsy, movies, games, TV) belong to their owners. On YouTube and Facebook they can trigger a copyright claim: the video may be muted, blocked in some countries, or have its earnings go to the owner. Keep clips short, and expect that risk if the channel is monetised.
 

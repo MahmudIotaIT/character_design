@@ -242,6 +242,18 @@ function sfx(out, type, t) {
   } else if (type === 'click') {
     // getting ready: the gun clicks
     tone(out, t, 1900, .03, .3, 120, [1, .5]); tone(out, t + .07, 1400, .03, .25, 120, [1, .5]);
+  } else if (type === 'dizzy') {
+    // head spinning: a wobbly whirl with little birds tweeting round
+    sweep(out, t, 1.6, x => 520 + 160 * Math.sin(x * 2 * Math.PI * 5), x => Math.min(1, x / .1, (1.6 - x) / .4) * .07, [1, .3]);
+    for (let k = 0; k < 7; k++) {
+      const at = t + .1 + k * .2;
+      sweep(out, at, .07, x => 2600 + 9000 * x, x => Math.sin(Math.PI * x / .07) * .09, [1]);
+      sweep(out, at + .09, .06, x => 3300 + 8000 * x, x => Math.sin(Math.PI * x / .06) * .07, [1]);
+    }
+  } else if (type === 'fanfare') {
+    // "ta-da-da-daaa!"
+    [[392, 0, .14], [523.3, .15, .14], [659.3, .3, .14], [784, .45, .8]].forEach(([f, d, l]) =>
+      sweep(out, t + d, l, x => f * (1 + (l > .5 ? .012 * Math.sin(x * 34) : 0)), x => Math.min(1, x / .015, (l - x) / .06) * .1, [1, .8, .6, .45, .3, .2]));
   } else if (type === 'whistle') {
     // eye-roll: slide whistle going up and over
     sweep(out, t, .45, x => 700 + 900 * Math.sin(Math.PI * x / .45), x => Math.min(1, x / .03, (.45 - x) / .06) * .08, [1, .1]);
@@ -269,6 +281,17 @@ export async function mix(tl, file) {
     spans.push([L.t0, L.t0 + pcm.length / SR]);
   }
   for (const e of tl.sfx) sfx(out, e.type, e.t);
+  // a happy tune from the moment someone celebrates to the end, quieter under voices
+  if (tl.happyAt !== undefined) {
+    const s0 = Math.floor((tl.happyAt + .6) * SR), m = musicBed(len - s0, 132);
+    for (let i = 0; i < m.length; i++) {
+      const t = (s0 + i) / SR;
+      let duck = 1;
+      for (const [a, b] of spans) if (t > a - .15 && t < b + .2) { duck = .4; break; }
+      const fade = Math.min(1, i / SR / .3, (tl.duration - t) / 1.0);
+      out[s0 + i] += m[i] * .55 * duck * Math.max(0, fade);
+    }
+  }
   if (tl.music) {
     const m = musicBed(len);
     for (let i = 0; i < len; i++) {

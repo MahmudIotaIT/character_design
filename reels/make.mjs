@@ -93,6 +93,19 @@ if (timelineFile) {
     const shout = /shout|yell|scream/i.test(b.paren) || (caps && /!/.test(b.text));
     clips.push(await makeVoice({ text: b.text, speaker: b.speaker, voices, rate, fps, shout, engine: (script.options.voices || 'edge').toLowerCase(), file: path.join(dir, 'voices', `${String(i + 1).padStart(2, '0')}-${b.speaker}.wav`) }));
   }
+  // A woman's voice reads the text cards out ("Shot 1... hit or miss?"). "Narrator: off" keeps them silent,
+  // "Narrator: en-US-EmmaNeural" picks another voice.
+  const narr = script.options.narrator;
+  if (!narr || !/^(off|no|none)$/i.test(narr)) {
+    const nv = narr && /Neural$/.test(narr) ? narr : 'en-US-AvaNeural';
+    let n = 0;
+    for (const b of script.beats.filter(x => x.type === 'card')) {
+      const say = b.text.replace(/\s*[\p{Extended_Pictographic}\u2705\u274C\uFE0F\u200D]+\s*/gu, '. ').replace(/(\.\s*)+/g, '. ').replace(/^\.\s*|\s*\.\s*$/g, '').replace(/\.\s*([?!:])/g, '$1');
+      if (!/[\p{L}\p{N}]/u.test(say)) continue;
+      b.clipIndex = clips.length;
+      clips.push(await makeVoice({ text: say, speaker: 'narrator', voices: { narrator: nv }, rate: 195, fps, shout: !/\?/.test(say), engine: (script.options.voices || 'edge').toLowerCase(), file: path.join(dir, 'voices', `n${String(++n).padStart(2, '0')}-narrator.wav`) }));
+    }
+  }
   clips.forEach(c => used.add(c.voice));
   console.log(`   Voices: ${[...used].join(', ')}`);
   tl = plan(script, clips, { fps });
