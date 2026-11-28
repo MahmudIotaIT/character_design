@@ -54,6 +54,22 @@ Tap any action button, or press **▶ Play full cycle** to watch a whole "day" f
 
 Set `window.RENDER = true` before the page script runs. The page then becomes a 1080×1080 stage with no UI, and you can call `window.seek(t)` to draw the frame at time `t` (seconds) in the full cycle. `window.CYCLE_TOTAL` gives the cycle length. That lets a headless browser (e.g. Playwright) step frame by frame and screenshot each one.
 
+## Meme clips (outro)
+
+Meme clips that play after the story live in `meems/`. A script uses one with an `Outro:` line, e.g. `Outro: ../../meems/Womenmemetemplate.mp4`.
+
+| File | What | Source |
+|---|---|---|
+| `meems/Womenmemetemplate.mp4` | "Women... hahaha" meme (Team Fortress 2), 8 s, 1280×720, no watermark. Used as the outro of *The Rose Proposal* | https://indianmemetemplates.com/women-hahaha-meme-template/ |
+
+To download it again (direct file link from that page):
+
+```sh
+curl -L -o meems/Womenmemetemplate.mp4 https://indianmemetemplates.com/wp-content/uploads/Womenmemetemplate.mp4
+```
+
+The clip is Valve content (Team Fortress 2), not copyright-free. Valve's video policy (https://store.steampowered.com/video_policy) allows its game content in videos, but YouTube/Facebook may still raise a Content ID claim.
+
 ## Not in this repo
 
 The 3D showcase videos `stickman_3d.mp4` and `plonk_stickman_3d.mp4` are not included yet. Download them from the original chat and drop them into `media/`.
